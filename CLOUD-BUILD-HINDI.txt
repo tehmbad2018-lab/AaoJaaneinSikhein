@@ -1,0 +1,21 @@
+आओ जानें सीखें — GitHub Cloud Build
+
+यह तरीका आपके कंप्यूटर पर Android Studio/Gradle चलाए बिना APK बनाने के लिए है। GitHub Actions अपने सर्वर पर प्रोजेक्ट को build करेगा।
+
+पहली बार करने के चरण:
+1. github.com पर अपने खाते में साइन इन करें।
+2. New repository बनाएं। नाम रखें: AaoJanenSeekhen
+3. Repository को Private रखना बेहतर है, खासकर यदि HTML में निजी सामग्री हो।
+4. इस ZIP को Extract करें। Extract होने पर AaoJanenSeekhen नाम का फ़ोल्डर खुलेगा।
+5. उस फ़ोल्डर के अंदर की सभी फाइलें और .github फ़ोल्डर repository में अपलोड करें। ध्यान दें: .github/workflows/build-apk.yml भी अपलोड होना चाहिए।
+6. GitHub repository में Actions टैब खोलें। पहली बार workflow अनुमति मांगे तो I understand my workflows, go ahead and enable them चुनें।
+7. बाईं ओर Build Android APK चुनें और Run workflow दबाएं।
+8. Build पूरा होने पर उसी workflow run को खोलें। नीचे Artifacts में Aao-Janen-Sikhen-debug-apk डाउनलोड करें।
+9. ZIP खोलें; उसमें app-debug.apk मिलेगा। इसे Android फोन में भेजकर इंस्टॉल करें।
+
+महत्वपूर्ण:
+- यह workflow Debug APK बनाता है; यह Play Store release/signing प्रक्रिया नहीं है।
+- पहली build में GitHub सर्वर को Android Gradle Plugin और SDK डाउनलोड करने के लिए इंटरनेट चाहिए।
+- APK बनने की सफलता अभी सत्यापित नहीं है; GitHub Actions का Build log ही अंतिम पुष्टि देगा। यदि build लाल (failed) हो, तो पूरा error log साझा करें।
+- ऐप की सामग्री HTML में ही रहती है। ऐप के अंदर का WebView स्थानीय asset खोलता है; Manifest में INTERNET permission नहीं है। HTML के भीतर कोई बाहरी URL/सेवा इस्तेमाल होने पर वह हिस्सा offline उपलब्ध नहीं होगा।
+- GitHub पर निजी या संवेदनशील जानकारी वाली सामग्री अपलोड करने से पहले उसकी समीक्षा करें।
