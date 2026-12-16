@@ -6,6 +6,9 @@ on:
     branches:
       - main
       - feature/offline-supertonic-hindi-tts
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
