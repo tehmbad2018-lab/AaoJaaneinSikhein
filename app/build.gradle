@@ -8,10 +8,17 @@ android {
 
     defaultConfig {
         applicationId 'com.aaojanenseekhen.app'
-        minSdk 21
+        // sherpa-onnx's current Android Java demo targets API 28 and newer.
+        minSdk 28
         targetSdk 33
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+
+        ndk {
+            // The target phones are modern 64-bit Android devices. Keeping one ABI
+            // avoids bundling three unused native runtimes into this large offline APK.
+            abiFilters 'arm64-v8a'
+        }
     }
 
     buildTypes {
@@ -27,4 +34,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v2.0.4'
 }
