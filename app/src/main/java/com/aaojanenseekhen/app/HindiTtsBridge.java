@@ -228,7 +228,11 @@ public final class HindiTtsBridge {
                 sampleRate,
                 AudioFormat.CHANNEL_OUT_MONO,
                 AudioFormat.ENCODING_PCM_FLOAT);
-        int bufferSize = Math.max(minBuffer > 0 ? minBuffer : 0, 8192);
+        if (minBuffer <= 0) {
+            android.util.Log.e("AaoHindiTTS", "Invalid AudioTrack buffer size: " + minBuffer);
+            return false;
+        }
+        int bufferSize = Math.max(minBuffer, 32 * 1024);
 
         AudioTrack track = null;
         try {
@@ -250,6 +254,11 @@ public final class HindiTtsBridge {
                     .setBufferSizeInBytes(bufferSize)
                     .build();
 
+            if (track.getState() != AudioTrack.STATE_INITIALIZED) {
+                android.util.Log.e("AaoHindiTTS", "AudioTrack initialization failed");
+                return false;
+            }
+
             activeTrack = track;
             track.play();
 
@@ -260,13 +269,39 @@ public final class HindiTtsBridge {
                         offset,
                         samples.length - offset,
                         AudioTrack.WRITE_BLOCKING);
-                if (written <= 0) {
+                if (written < 0) {
+                    android.util.Log.e("AaoHindiTTS", "AudioTrack write error: " + written);
                     return false;
+                }
+                if (written == 0) {
+                    android.os.SystemClock.sleep(10);
+                    continue;
                 }
                 offset += written;
             }
 
-            return offset == samples.length && requestId == requestSequence.get();
+            if (offset != samples.length || requestId != requestSequence.get()) {
+                return false;
+            }
+
+            // MODE_STREAM writes are queued. Do not stop/release the track until
+            // the hardware playback head has consumed every generated sample.
+            long audioDurationMs = (samples.length * 1000L) / sampleRate;
+            long deadline = android.os.SystemClock.elapsedRealtime()
+                    + audioDurationMs + Math.max(3000L, audioDurationMs);
+            while (requestId == requestSequence.get()
+                    && track.getPlaybackHeadPosition() < samples.length
+                    && android.os.SystemClock.elapsedRealtime() < deadline) {
+                android.os.SystemClock.sleep(10);
+            }
+
+            boolean playedFully = requestId == requestSequence.get()
+                    && track.getPlaybackHeadPosition() >= samples.length;
+            if (!playedFully) {
+                android.util.Log.e("AaoHindiTTS", "Playback did not drain. frames="
+                        + track.getPlaybackHeadPosition() + "/" + samples.length);
+            }
+            return playedFully;
         } catch (Exception error) {
             android.util.Log.e("AaoHindiTTS", "Audio playback failed", error);
             return false;
