@@ -11,8 +11,8 @@ android {
         // sherpa-onnx's current Android Java demo targets API 28 and newer.
         minSdk 28
         targetSdk 33
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
 
         ndk {
             // The target phones are modern 64-bit Android devices. Keeping one ABI
