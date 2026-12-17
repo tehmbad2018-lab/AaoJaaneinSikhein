@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.aaojanenseekhen.app'|versionName='1.1'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.aaojanenseekhen.app'|versionName='1.2'"
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libsherpa-onnx-jni.so'
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libonnxruntime.so'
           unzip -l "$APK" | grep -q 'assets/supertonic/text_encoder.int8.onnx'
