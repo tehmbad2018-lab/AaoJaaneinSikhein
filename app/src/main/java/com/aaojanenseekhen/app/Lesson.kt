@@ -1,0 +1,32 @@
+package com.aaojanenseekhen.app
+
+import androidx.compose.ui.graphics.Color
+
+data class Lesson(
+    val title: String,
+    val subtitle: String,
+    val icon: String,
+    val group: String,
+    val items: List<String>,
+    val language: String = "hi-IN",
+    val tint: Color = Color(0xFFE6F2F5)
+)
+
+object Lessons {
+    val all = listOf(
+        Lesson("स्वर", "हिंदी के स्वर पहचानें और बोलें", "अ", "हिंदी भाषा", listOf("अ", "आ", "इ", "ई", "उ", "ऊ", "ऋ", "ए", "ऐ", "ओ", "औ", "अं", "अः")),
+        Lesson("व्यंजन", "क से ज्ञ तक हिंदी व्यंजन", "क", "हिंदी भाषा", listOf("क","ख","ग","घ","ङ","च","छ","ज","झ","ञ","ट","ठ","ड","ढ","ण","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह","क्ष","त्र","ज्ञ")),
+        Lesson("मात्राएँ", "मात्राओं से शब्द बनाना सीखें", "कि", "हिंदी भाषा", listOf("अ - अनार","आ - आम","इ - इमली","ई - ईख","उ - उल्लू","ऊ - ऊन","ए - एड़ी","ऐ - ऐनक","ओ - ओखली","औ - औरत","क + ा = का","क + ि = कि","क + ी = की","क + ु = कु","क + ू = कू","क + े = के","क + ै = कै","क + ो = को","क + ौ = कौ")),
+        Lesson("हिंदी कविताएँ", "बाल कविताएँ पढ़ें और सुनें", "🎵", "हिंदी भाषा", listOf("मछली जल की रानी है","नानी तेरी मोरनी","चंदा मामा दूर के","लकड़ी की काठी")),
+        Lesson("ABC अक्षर", "English alphabet A to Z", "A", "English सीखें", ('A'..'Z').map { it.toString() }, "en-IN", Color(0xFFFFF0D9)),
+        Lesson("English Phonics", "Letter sounds and simple words", "🔤", "English सीखें", listOf("A for Apple","B for Ball","C for Cat","D for Dog","E for Elephant","F for Fish","G for Grapes","H for Hen","I for Ice cream","J for Jug","K for Kite","L for Lion","M for Mango","N for Nest","O for Orange","P for Parrot","Q for Queen","R for Rabbit","S for Sun","T for Tiger","U for Umbrella","V for Van","W for Watch","X for Xylophone","Y for Yak","Z for Zebra"), "en-IN", Color(0xFFFFF0D9)),
+        Lesson("हिंदी गिनती", "१ से १०० तक गिनती", "१", "गिनती और गणित", (1..100).map { it.toString() }),
+        Lesson("English Numbers", "Counting from 1 to 100", "1", "गिनती और गणित", (1..100).map { it.toString() }, "en-IN", Color(0xFFFFF0D9)),
+        Lesson("पहाड़े", "२ से २० तक गुणा पहाड़े", "×", "गिनती और गणित", (2..20).map { n -> (1..10).joinToString("   ") { "$n × $it = ${n * it}" } }),
+        Lesson("जानवर", "जानवरों के नाम पहचानें", "🐘", "रोचक ज्ञान", listOf("शेर","हाथी","घोड़ा","गाय","कुत्ता","बिल्ली","बंदर","भालू","हिरण","ऊँट","जिराफ","खरगोश")),
+        Lesson("फल", "फल और उनके नाम", "🍎", "रोचक ज्ञान", listOf("आम","सेब","केला","अंगूर","संतरा","अमरूद","अनार","पपीता","तरबूज","नाशपाती","लीची","जामुन")),
+        Lesson("रंग", "रंगों को पहचानें", "🎨", "रोचक ज्ञान", listOf("लाल","नीला","हरा","पीला","नारंगी","गुलाबी","बैंगनी","काला","सफेद","भूरा")),
+        Lesson("Emojis", "भाव और संकेत पहचानें", "😀", "रोचक ज्ञान", listOf("😀 खुश","😢 उदास","😍 प्रसन्न","😮 आश्चर्य","😴 नींद","👏 ताली","🙏 नमस्ते","⭐ तारा")),
+        Lesson("English Rhymes", "Short English rhymes", "🎶", "English सीखें", listOf("Twinkle Twinkle Little Star","Baa Baa Black Sheep","Humpty Dumpty","Johny Johny Yes Papa"), "en-IN", Color(0xFFFFF0D9))
+    )
+}
