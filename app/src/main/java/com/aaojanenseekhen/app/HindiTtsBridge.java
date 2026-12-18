@@ -12,7 +12,7 @@ import android.webkit.WebView;
 import android.util.Log;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,13 +29,15 @@ public final class HindiTtsBridge {
     private final WebView webView;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AtomicLong sequence = new AtomicLong(0);
-    private final Map<String, Integer> callbackIds = new HashMap<>();
+    private final Map<String, Integer> callbackIds = new ConcurrentHashMap<>();
     private final List<Request> waitingRequests = new ArrayList<>();
 
     private TextToSpeech textToSpeech;
     private boolean initialized = false;
     private boolean initializationFailed = false;
-    private boolean closed = false;
+    private volatile boolean closed = false;
+    private volatile String lastDiagnostic = "TTS अभी शुरू नहीं हुआ है";
+    private volatile String engineName = "अज्ञात";
 
     private static final class Request {
         final String text;
@@ -65,6 +67,7 @@ public final class HindiTtsBridge {
                 textToSpeech = new TextToSpeech(appContext, status -> {
                     if (closed) return;
                     if (status != TextToSpeech.SUCCESS) {
+                        lastDiagnostic = "TTS इंजन शुरू नहीं हुआ (कोड " + status + ")";
                         initializationFailed = true;
                         failWaitingRequests();
                         Log.e(TAG, "Android TextToSpeech initialization failed: " + status);
@@ -72,6 +75,8 @@ public final class HindiTtsBridge {
                     }
 
                     initialized = true;
+                    engineName = textToSpeech.getDefaultEngine();
+                    lastDiagnostic = "TTS इंजन तैयार: " + engineName;
                     textToSpeech.setAudioAttributes(new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -109,6 +114,7 @@ public final class HindiTtsBridge {
                     }
                 });
             } catch (Exception error) {
+                lastDiagnostic = "TTS इंजन बनाने में त्रुटि: " + error.getClass().getSimpleName() + ": " + error.getMessage();
                 initializationFailed = true;
                 Log.e(TAG, "Unable to create Android TTS engine", error);
                 failWaitingRequests();
@@ -158,7 +164,8 @@ public final class HindiTtsBridge {
         int languageStatus = textToSpeech.setLanguage(locale);
         if (languageStatus == TextToSpeech.LANG_MISSING_DATA
                 || languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
-            Log.e(TAG, "Language not available in selected TTS engine: " + locale);
+            lastDiagnostic = "हिंदी भाषा इस TTS इंजन में उपलब्ध नहीं है (भाषा कोड " + languageStatus + ", इंजन " + engineName + ")";
+            Log.e(TAG, lastDiagnostic);
             notifyDone(request.callbackId, 1);
             return;
         }
@@ -166,6 +173,7 @@ public final class HindiTtsBridge {
         textToSpeech.setSpeechRate(request.speed);
         String utteranceId = "aao-" + request.sequenceId + "-" + request.callbackId;
         callbackIds.put(utteranceId, request.callbackId);
+        lastDiagnostic = "हिंदी आवाज़ बनाई जा रही है";
         notifyStage(request.callbackId, "generating");
 
         Bundle params = new Bundle();
@@ -178,9 +186,17 @@ public final class HindiTtsBridge {
         );
 
         if (result == TextToSpeech.ERROR) {
+            lastDiagnostic = "Android TTS ने speak() स्वीकार नहीं किया";
             callbackIds.remove(utteranceId);
             notifyDone(request.callbackId, 1);
         }
+    }
+
+    @JavascriptInterface
+    public String getDiagnostics() {
+        if (initializationFailed) return lastDiagnostic;
+        if (!initialized) return "Android TTS इंजन अभी शुरू हो रहा है";
+        return lastDiagnostic + " | इंजन: " + engineName;
     }
 
     @JavascriptInterface
@@ -216,6 +232,7 @@ public final class HindiTtsBridge {
     private void finishUtterance(String utteranceId, int status) {
         mainHandler.post(() -> {
             Integer callbackId = callbackIds.remove(utteranceId);
+            lastDiagnostic = status == 0 ? "Android TTS ने आवाज़ पूरी की" : "Android TTS आवाज़ तैयार/चलाने में विफल रहा";
             if (callbackId != null) {
                 notifyDone(callbackId, status);
             }
