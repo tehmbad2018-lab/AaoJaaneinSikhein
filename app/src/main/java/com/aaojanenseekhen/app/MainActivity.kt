@@ -88,25 +88,27 @@ private fun HomePage(home: Boolean, open: (Lesson) -> Unit, modifier: Modifier =
                 }
             }
         } else item { Text("सभी सीखने के विषय", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
-        LessonGroup("हिंदी भाषा", Lessons.all.filter { it.group == "हिंदी भाषा" }, open)
-        LessonGroup("English सीखें", Lessons.all.filter { it.group == "English सीखें" }, open)
-        LessonGroup("गिनती और गणित", Lessons.all.filter { it.group == "गिनती और गणित" }, open)
-        LessonGroup("रोचक ज्ञान", Lessons.all.filter { it.group == "रोचक ज्ञान" }, open)
+        item { LessonGroup("हिंदी भाषा", Lessons.all.filter { it.group == "हिंदी भाषा" }, open) }
+        item { LessonGroup("English सीखें", Lessons.all.filter { it.group == "English सीखें" }, open) }
+        item { LessonGroup("गिनती और गणित", Lessons.all.filter { it.group == "गिनती और गणित" }, open) }
+        item { LessonGroup("रोचक ज्ञान", Lessons.all.filter { it.group == "रोचक ज्ञान" }, open) }
     }
 }
 
 @Composable
 private fun LessonGroup(title: String, lessons: List<Lesson>, open: (Lesson) -> Unit) {
-    item { Text(title, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
-    items(lessons) { lesson ->
-        Card(Modifier.fillMaxWidth().clickable { open(lesson) }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
-            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).background(lesson.tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text(lesson.icon, fontSize = 25.sp) }
-                Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                    Text(lesson.title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(lesson.subtitle, color = Color.Gray, fontSize = 12.sp)
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(title, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        lessons.forEach { lesson ->
+            Card(Modifier.fillMaxWidth().clickable { open(lesson) }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
+                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(48.dp).background(lesson.tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text(lesson.icon, fontSize = 25.sp) }
+                    Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                        Text(lesson.title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(lesson.subtitle, color = Color.Gray, fontSize = 12.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = Teal)
                 }
-                Icon(Icons.Default.ChevronRight, null, tint = Teal)
             }
         }
     }
