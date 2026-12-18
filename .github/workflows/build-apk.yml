@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/offline-supertonic-hindi-tts
+      - native-android-rebuild
   pull_request:
     branches:
       - main
@@ -48,13 +49,13 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.aaojanenseekhen.app'|versionName='1.6'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package: name='com.aaojanenseekhen.app'|versionName='2.0'"
           echo "APK signature, package and version verified."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Aao-Janen-Sikhen-TTS-Diagnostic-APK
+          name: Aao-Janen-Sikhen-Native-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
