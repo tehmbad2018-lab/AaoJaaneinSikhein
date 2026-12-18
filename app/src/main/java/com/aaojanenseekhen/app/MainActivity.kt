@@ -1,0 +1,201 @@
+package com.aaojanenseekhen.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val Navy = Color(0xFF18324B)
+private val Teal = Color(0xFF087F8C)
+private val Page = Color(0xFFF3F7FA)
+private val Pale = Color(0xFFE6F2F5)
+
+class MainActivity : ComponentActivity() {
+    private lateinit var speech: HindiSpeech
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        speech = HindiSpeech(this)
+        setContent {
+            MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Color(0xFFFFB547), background = Page, surface = Color.White, onSurface = Navy)) {
+                LearningApp({ text, lang -> speech.speak(text, lang) }, { speech.stop() })
+            }
+        }
+    }
+    override fun onDestroy() { if (::speech.isInitialized) speech.shutdown(); super.onDestroy() }
+}
+
+@Composable
+private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
+    var page by remember { mutableStateOf("home") }
+    var lesson by remember { mutableStateOf<Lesson?>(null) }
+    Scaffold(containerColor = Page, bottomBar = {
+        NavigationBar(containerColor = Color.White) {
+            listOf(Triple("home", "होम", Icons.Default.Home), Triple("learn", "सीखें", Icons.Default.MenuBook), Triple("quiz", "अभ्यास", Icons.Default.Quiz), Triple("settings", "सेटिंग", Icons.Default.Settings)).forEach { (id, label, icon) ->
+                NavigationBarItem(selected = page == id && lesson == null, onClick = { page = id; lesson = null }, icon = { Icon(icon, null) }, label = { Text(label) })
+            }
+        }
+    }) { pad ->
+        if (lesson != null) LessonPage(lesson!!, { stop(); lesson = null }, speak, stop, Modifier.padding(pad))
+        else when (page) {
+            "quiz" -> QuizPage(speak, Modifier.padding(pad))
+            "settings" -> SettingsPage(speak, stop, Modifier.padding(pad))
+            else -> HomePage(page == "home", { lesson = it }, Modifier.padding(pad))
+        }
+    }
+}
+
+@Composable
+private fun HomePage(home: Boolean, open: (Lesson) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (home) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("नमस्ते! 👋", color = Teal, fontWeight = FontWeight.Bold)
+                        Text("आओ जानें सीखें", color = Navy, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("खेल-खेल में नई बातें सीखें", color = Color.Gray)
+                    }
+                    Box(Modifier.size(54.dp).background(Pale, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Default.School, null, tint = Teal, modifier = Modifier.size(32.dp)) }
+                }
+            }
+            item {
+                Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Teal, Color(0xFF225A83))), RoundedCornerShape(20.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("आज कुछ नया सीखें", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("पढ़ें • सुनें • दोहराएँ • अभ्यास करें", color = Color.White)
+                    }
+                    Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFFFFD27A), modifier = Modifier.size(34.dp))
+                }
+            }
+        } else item { Text("सभी सीखने के विषय", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+        LessonGroup("हिंदी भाषा", Lessons.all.filter { it.group == "हिंदी भाषा" }, open)
+        LessonGroup("English सीखें", Lessons.all.filter { it.group == "English सीखें" }, open)
+        LessonGroup("गिनती और गणित", Lessons.all.filter { it.group == "गिनती और गणित" }, open)
+        LessonGroup("रोचक ज्ञान", Lessons.all.filter { it.group == "रोचक ज्ञान" }, open)
+    }
+}
+
+@Composable
+private fun LessonGroup(title: String, lessons: List<Lesson>, open: (Lesson) -> Unit) {
+    item { Text(title, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+    items(lessons) { lesson ->
+        Card(Modifier.fillMaxWidth().clickable { open(lesson) }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
+            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).background(lesson.tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text(lesson.icon, fontSize = 25.sp) }
+                Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                    Text(lesson.title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(lesson.subtitle, color = Color.Gray, fontSize = 12.sp)
+                }
+                Icon(Icons.Default.ChevronRight, null, tint = Teal)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LessonPage(lesson: Lesson, back: () -> Unit, speak: (String, String) -> Unit, stop: () -> Unit, modifier: Modifier = Modifier) {
+    var index by remember(lesson) { mutableIntStateOf(0) }
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(Color.White).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, "वापस") }
+            Column(Modifier.weight(1f)) { Text(lesson.title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp); Text(lesson.subtitle, color = Color.Gray, fontSize = 12.sp) }
+            IconButton(onClick = { speak(lesson.items[index], lesson.language) }) { Icon(Icons.Default.VolumeUp, "सुनें", tint = Teal) }
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(lesson.items[index], color = Navy, fontSize = if (lesson.items[index].length > 24) 27.sp else 42.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(12.dp))
+                        Text("${index + 1} / ${lesson.items.size}", color = Color.Gray)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(onClick = { speak(lesson.items[index], lesson.language) }) { Icon(Icons.Default.VolumeUp, null); Text("सुनें") }
+                            OutlinedButton(onClick = stop) { Icon(Icons.Default.Stop, null); Text("रोकें") }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(enabled = index > 0, onClick = { index-- }) { Text("पिछला") }
+                            Button(enabled = index < lesson.items.lastIndex, onClick = { index++ }) { Text("अगला") }
+                        }
+                    }
+                }
+            }
+            item { Text("सभी पाठ", color = Teal, fontWeight = FontWeight.Bold) }
+            items(lesson.items.size) { i ->
+                Row(Modifier.fillMaxWidth().background(if (i == index) Pale else Color.White, RoundedCornerShape(13.dp)).clickable { index = i }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${i + 1}.", color = Teal, fontWeight = FontWeight.Bold)
+                    Text(lesson.items[i], Modifier.weight(1f).padding(start = 10.dp), color = Navy, fontSize = 17.sp)
+                    IconButton(onClick = { speak(lesson.items[i], lesson.language) }) { Icon(Icons.Default.VolumeUp, null, tint = Teal) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modifier) {
+    val questions = listOf(
+        Quiz("हिंदी वर्णमाला में स्वर किसे कहते हैं?", "जिनका उच्चारण बिना रुकावट होता है", listOf("जिनका उच्चारण बिना रुकावट होता है", "जिनमें मात्रा नहीं होती", "केवल अंग्रेज़ी अक्षर")),
+        Quiz("A के बाद कौन-सा अक्षर आता है?", "B", listOf("C", "B", "D")),
+        Quiz("2 + 3 = ?", "5", listOf("4", "5", "6")),
+        Quiz("एक सप्ताह में कितने दिन होते हैं?", "7", listOf("5", "7", "8")),
+        Quiz("आम किस मौसम का प्रमुख फल है?", "गर्मी", listOf("सर्दी", "गर्मी", "बरसात"))
+    )
+    var number by remember { mutableIntStateOf(0) }
+    var answer by remember(number) { mutableStateOf<String?>(null) }
+    val q = questions[number % questions.size]
+    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("अभ्यास और प्रश्नोत्तरी", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Text("सीखी हुई बातों को याद करके उत्तर दें।", color = Color.Gray)
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("प्रश्न ${number + 1}", color = Teal, fontWeight = FontWeight.Bold)
+                Text(q.question, color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                q.options.forEach { option ->
+                    OutlinedButton(onClick = { answer = option }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (answer == option) Pale else Color.White)) { Text(option) }
+                }
+                if (answer != null) Text(if (answer == q.correct) "सही उत्तर! बहुत अच्छा।" else "सही उत्तर: ${q.correct}", color = Teal, fontWeight = FontWeight.Bold)
+                Button(onClick = { number++; answer = null }, modifier = Modifier.fillMaxWidth()) { Text("अगला प्रश्न") }
+            }
+        }
+        OutlinedButton(onClick = { speak(q.question, "hi-IN") }) { Icon(Icons.Default.VolumeUp, null); Text(" प्रश्न सुनें") }
+    }
+}
+
+@Composable
+private fun SettingsPage(speak: (String, String) -> Unit, stop: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("सेटिंग", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("आवाज़ की जाँच", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("यह परीक्षण Android की मूल Text-to-Speech सेवा से सीधे आवाज़ चलाता है।", color = Color.Gray)
+                Button(onClick = { speak("नमस्ते। आओ जानें सीखें में आपका स्वागत है।", "hi-IN") }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.RecordVoiceOver, null); Text("हिंदी आवाज़ जाँचें") }
+                OutlinedButton(onClick = { speak("Welcome to Aao Jaanein Sikhein.", "en-IN") }, modifier = Modifier.fillMaxWidth()) { Text("Test English voice") }
+                TextButton(onClick = stop) { Icon(Icons.Default.Stop, null); Text("आवाज़ रोकें") }
+            }
+        }
+        Text("संस्करण 3.0 • Native Android", color = Color.Gray, fontSize = 12.sp)
+    }
+}
+
+private data class Quiz(val question: String, val correct: String, val options: List<String>)
