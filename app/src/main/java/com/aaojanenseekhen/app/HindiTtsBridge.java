@@ -120,7 +120,9 @@ public final class HindiTtsBridge {
 
     private boolean synthesizeAndPlay(String text, String language, float speed, long requestId)
             throws Exception {
+        notifyStage(requestId, "model-loading");
         OfflineTts engine = getOrCreateTts();
+        notifyStage(requestId, "generating");
         String lang = language.toLowerCase().startsWith("en") ? "en" : "hi";
 
         for (String part : splitText(text, 320)) {
@@ -152,6 +154,7 @@ public final class HindiTtsBridge {
             if (audio == null || audio.getSamples() == null || audio.getSamples().length == 0) {
                 return false;
             }
+            notifyStage(requestId, "playing");
             if (!playAudio(audio, requestId)) {
                 return false;
             }
@@ -389,6 +392,17 @@ public final class HindiTtsBridge {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    private void notifyStage(long requestId, String stage) {
+        int callbackId = activeCallbackId;
+        if (callbackId < 0) return;
+        mainHandler.post(() -> {
+            if (webView == null || closed) return;
+            String script = "if(window.__aaoTtsStage){window.__aaoTtsStage("
+                    + callbackId + ",\"" + stage + "\");}";
+            webView.evaluateJavascript(script, null);
+        });
     }
 
     private void notifyJs(int callbackId, int status) {
