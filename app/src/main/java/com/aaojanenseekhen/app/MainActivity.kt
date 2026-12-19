@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -160,15 +161,15 @@ private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modif
             Quiz("A के बाद कौन-सा अक्षर आता है?", "B", listOf("C", "B", "D")),
             Quiz("2 + 3 = ?", "5", listOf("4", "5", "6")),
             Quiz("गाय हमें क्या देती है?", "दूध", listOf("दूध", "ऊन", "शहद")),
-            Quiz("कौन-सा फल पीले रंग का होता है?", "केला", listOf("सेब", "केला", "अंगूर")),
-            Quiz("घास का सामान्य रंग क्या होता है?", "हरा", listOf("लाल", "हरा", "नीला")),
+            Quiz("🍌 यह कौन-सा फल है?", "केला", listOf("सेब", "केला", "अंगूर")),
+            Quiz("🌱 पत्तियों और घास का सामान्य रंग क्या है?", "हरा", listOf("लाल", "हरा", "नीला")),
             Quiz("B for क्या होता है?", "Ball", listOf("Apple", "Ball", "Cat"))
         ),
         "मध्यम" to listOf(
             Quiz("हिंदी वर्णमाला में स्वर किसे कहते हैं?", "जिनका उच्चारण बिना रुकावट होता है", listOf("जिनका उच्चारण बिना रुकावट होता है", "जिनमें मात्रा नहीं होती", "केवल अंग्रेज़ी अक्षर")),
             Quiz("क + ा मिलकर क्या बनता है?", "का", listOf("कि", "कु", "का")),
             Quiz("5 × 2 = ?", "10", listOf("7", "10", "12")),
-            Quiz("कौन-सा जानवर लंबी गर्दन के लिए प्रसिद्ध है?", "जिराफ", listOf("घोड़ा", "जिराफ", "बिल्ली")),
+            Quiz("🦒 लंबी गर्दन वाला जानवर कौन है?", "जिराफ", listOf("घोड़ा", "जिराफ", "बिल्ली")),
             Quiz("आम किस मौसम का प्रमुख फल है?", "गर्मी", listOf("सर्दी", "गर्मी", "बरसात")),
             Quiz("एक सप्ताह में कितने दिन होते हैं?", "7", listOf("5", "7", "8"))
         ),
@@ -176,17 +177,24 @@ private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modif
             Quiz("सूरज किस दिशा से निकलता है?", "पूर्व", listOf("पश्चिम", "उत्तर", "पूर्व")),
             Quiz("10 - 1 = ?", "9", listOf("8", "9", "11")),
             Quiz("100 का अंग्रेज़ी नाम क्या है?", "One hundred", listOf("One thousand", "One hundred", "Ten")),
-            Quiz("कौन-सा फल बाहर से हरा और अंदर से लाल हो सकता है?", "तरबूज", listOf("तरबूज", "नींबू", "अंगूर")),
-            Quiz("शेर को अंग्रेज़ी में क्या कहते हैं?", "Lion", listOf("Tiger", "Lion", "Bear")),
+            Quiz("🍉 यह कौन-सा फल है?", "तरबूज", listOf("तरबूज", "नींबू", "अंगूर")),
+            Quiz("🦁 शेर को अंग्रेज़ी में क्या कहते हैं?", "Lion", listOf("Tiger", "Lion", "Bear")),
             Quiz("8 × 7 = ?", "56", listOf("54", "56", "64"))
         )
     )
+    val context = LocalContext.current
+    val progressPrefs = remember(context) {
+        context.getSharedPreferences("learning_progress", android.content.Context.MODE_PRIVATE)
+    }
     var level by remember { mutableStateOf("आसान") }
     val questions = questionSets.getValue(level)
     var number by remember(level) { mutableIntStateOf(0) }
     var score by remember(level) { mutableIntStateOf(0) }
     var answer by remember(level, number) { mutableStateOf<String?>(null) }
     var finished by remember(level) { mutableStateOf(false) }
+    var bestScore by remember(level) {
+        mutableIntStateOf(progressPrefs.getInt("best_$level", 0))
+    }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("अभ्यास और प्रश्नोत्तरी", color = Navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
@@ -207,6 +215,7 @@ private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modif
                     Text("अभ्यास पूरा हुआ!", color = Navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("$score / ${questions.size}", color = Teal, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                     Text("आपने ${questions.size} में से $score सही उत्तर दिए।", color = Color.Gray)
+                    Text("इस स्तर का सर्वश्रेष्ठ स्कोर: $bestScore / ${questions.size}", color = Teal, fontWeight = FontWeight.Bold)
                     Button(onClick = { number = 0; score = 0; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("फिर से अभ्यास करें") }
                 }
             }
@@ -230,7 +239,16 @@ private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modif
                     }
                     if (answer != null) {
                         Text(if (answer == q.correct) "सही उत्तर! बहुत अच्छा।" else "सही उत्तर: ${q.correct}", color = Teal, fontWeight = FontWeight.Bold)
-                        Button(onClick = { if (number == questions.lastIndex) finished = true else number++ }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = {
+                            if (number == questions.lastIndex) {
+                                val previousBest = progressPrefs.getInt("best_$level", 0)
+                                if (score > previousBest) {
+                                    progressPrefs.edit().putInt("best_$level", score).apply()
+                                    bestScore = score
+                                }
+                                finished = true
+                            } else number++
+                        }, modifier = Modifier.fillMaxWidth()) {
                             Text(if (number == questions.lastIndex) "परिणाम देखें" else "अगला प्रश्न")
                         }
                     }
