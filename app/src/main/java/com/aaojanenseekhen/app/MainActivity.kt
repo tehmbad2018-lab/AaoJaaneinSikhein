@@ -58,7 +58,7 @@ private fun LearningPhoto(photoIndex: Int, modifier: Modifier = Modifier) {
             srcOffset = IntOffset(column * cellWidth, row * cellHeight),
             srcSize = IntSize(cellWidth, cellHeight),
             dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
-            filterQuality = FilterQuality.Medium
+            filterQuality = FilterQuality.High
         )
     }
 }
