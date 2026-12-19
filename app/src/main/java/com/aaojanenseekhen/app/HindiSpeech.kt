@@ -42,7 +42,7 @@ class HindiSpeech(context: Context) : TextToSpeech.OnInitListener {
                                 }
                             }
                             delayedSecondPart = next
-                            mainHandler.postDelayed(next, 700L)
+                            mainHandler.postDelayed(next, 500L)
                         }
                     }
                 }
