@@ -194,7 +194,7 @@ private fun LessonPage(
         Row(Modifier.fillMaxWidth().background(Color.White).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, "वापस") }
             Column(Modifier.weight(1f)) { Text(lesson.title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp); Text(lesson.subtitle, color = Color.Gray, fontSize = 12.sp) }
-            IconButton(onClick = { speak(lesson.items[index], lesson.language) }) { Icon(Icons.Default.VolumeUp, "सुनें", tint = Teal) }
+            IconButton(onClick = { speak(lesson.speechItems[index], lesson.language) }) { Icon(Icons.Default.VolumeUp, "सुनें", tint = Teal) }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
@@ -204,7 +204,7 @@ private fun LessonPage(
                         Spacer(Modifier.height(12.dp))
                         Text("${index + 1} / ${lesson.items.size}", color = Color.Gray)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilledTonalButton(onClick = { speak(lesson.items[index], lesson.language) }) { Icon(Icons.Default.VolumeUp, null); Text("सुनें") }
+                            FilledTonalButton(onClick = { speak(lesson.speechItems[index], lesson.language) }) { Icon(Icons.Default.VolumeUp, null); Text("सुनें") }
                             OutlinedButton(onClick = stop) { Icon(Icons.Default.Stop, null); Text("रोकें") }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -254,7 +254,7 @@ private fun LessonPage(
                             fontWeight = if (i == index) FontWeight.Bold else FontWeight.Medium,
                             lineHeight = 25.sp
                         )
-                        IconButton(onClick = { speak(lesson.items[i], lesson.language) }) {
+                        IconButton(onClick = { speak(lesson.speechItems[i], lesson.language) }) {
                             Icon(Icons.Default.VolumeUp, "सुनें", tint = Teal)
                         }
                     }
