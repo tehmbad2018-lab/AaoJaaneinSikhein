@@ -78,6 +78,7 @@ class HindiSpeech(context: Context) : TextToSpeech.OnInitListener {
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lesson-${sequenceId}-${System.nanoTime()}")
     }
 
+    // Short pause between the spoken letter cue and its example.
     @Synchronized fun speakWithPause(firstPart: String, secondPart: String, language: String) {
         if (firstPart.isBlank() || secondPart.isBlank()) return
         if (!ready) { pending = Triple(firstPart, language, secondPart); return }
