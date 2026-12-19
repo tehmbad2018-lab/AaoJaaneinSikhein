@@ -47,6 +47,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
+    val context = LocalContext.current
+    val progressPrefs = remember(context) {
+        context.getSharedPreferences("learning_progress", android.content.Context.MODE_PRIVATE)
+    }
+    val completedLessons = remember(progressPrefs) {
+        mutableStateListOf<String>().apply {
+            addAll(progressPrefs.getStringSet("completed_lessons", emptySet<String>()) ?: emptySet())
+        }
+    }
     var page by remember { mutableStateOf("home") }
     var lesson by remember { mutableStateOf<Lesson?>(null) }
     Scaffold(containerColor = Page, bottomBar = {
@@ -56,17 +65,31 @@ private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
             }
         }
     }) { pad ->
-        if (lesson != null) LessonPage(lesson!!, { stop(); lesson = null }, speak, stop, Modifier.padding(pad))
+        if (lesson != null) LessonPage(
+            lesson = lesson!!,
+            back = { stop(); lesson = null },
+            speak = speak,
+            stop = stop,
+            isCompleted = completedLessons.contains(lesson!!.title),
+            onComplete = {
+                val title = lesson!!.title
+                if (!completedLessons.contains(title)) {
+                    completedLessons.add(title)
+                    progressPrefs.edit().putStringSet("completed_lessons", completedLessons.toSet()).apply()
+                }
+            },
+            modifier = Modifier.padding(pad)
+        )
         else when (page) {
             "quiz" -> QuizPage(speak, Modifier.padding(pad))
             "settings" -> SettingsPage(speak, stop, Modifier.padding(pad))
-            else -> HomePage(page == "home", { lesson = it }, Modifier.padding(pad))
+            else -> HomePage(page == "home", { lesson = it }, completedLessons.size, Modifier.padding(pad))
         }
     }
 }
 
 @Composable
-private fun HomePage(home: Boolean, open: (Lesson) -> Unit, modifier: Modifier = Modifier) {
+private fun HomePage(home: Boolean, open: (Lesson) -> Unit, completedCount: Int, modifier: Modifier = Modifier) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (home) {
             item {
@@ -86,6 +109,25 @@ private fun HomePage(home: Boolean, open: (Lesson) -> Unit, modifier: Modifier =
                         Text("पढ़ें • सुनें • दोहराएँ • अभ्यास करें", color = Color.White)
                     }
                     Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFFFFD27A), modifier = Modifier.size(34.dp))
+                }
+            }
+            item {
+                val total = Lessons.all.size
+                val progress = if (total == 0) 0f else completedCount.toFloat() / total
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AutoGraph, null, tint = Teal)
+                            Text("आपकी सीखने की प्रगति", Modifier.weight(1f).padding(start = 8.dp), color = Navy, fontWeight = FontWeight.Bold)
+                            Text("${(progress * 100).toInt()}%", color = Teal, fontWeight = FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                        Text("$completedCount / $total पाठ पूरे हुए", color = Color.Gray, fontSize = 13.sp)
+                    }
                 }
             }
         } else item { Text("सभी सीखने के विषय", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
@@ -116,7 +158,15 @@ private fun LessonGroup(title: String, lessons: List<Lesson>, open: (Lesson) -> 
 }
 
 @Composable
-private fun LessonPage(lesson: Lesson, back: () -> Unit, speak: (String, String) -> Unit, stop: () -> Unit, modifier: Modifier = Modifier) {
+private fun LessonPage(
+    lesson: Lesson,
+    back: () -> Unit,
+    speak: (String, String) -> Unit,
+    stop: () -> Unit,
+    isCompleted: Boolean,
+    onComplete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     var index by remember(lesson) { mutableIntStateOf(0) }
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(Color.White).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -138,6 +188,15 @@ private fun LessonPage(lesson: Lesson, back: () -> Unit, speak: (String, String)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(enabled = index > 0, onClick = { index-- }) { Text("पिछला") }
                             Button(enabled = index < lesson.items.lastIndex, onClick = { index++ }) { Text("अगला") }
+                        }
+                        FilledTonalButton(
+                            onClick = onComplete,
+                            enabled = !isCompleted,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(if (isCompleted) Icons.Default.CheckCircle else Icons.Default.Check, null)
+                            Spacer(Modifier.width(7.dp))
+                            Text(if (isCompleted) "यह पाठ पूरा हो चुका है" else "पाठ पूरा हुआ — प्रगति सहेजें")
                         }
                     }
                 }
