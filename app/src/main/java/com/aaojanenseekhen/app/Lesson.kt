@@ -24,6 +24,27 @@ private fun hindiDigits(number: Int): String =
 private fun hindiCountingItems(): List<String> =
     hindiNumberWords.mapIndexed { index, word -> "${hindiDigits(index + 1)} — $word" }
 
+private val englishSmallNumbers = listOf(
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen"
+)
+private val englishTens = listOf("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+
+private fun englishNumberWords(number: Int): String = when {
+    number < 20 -> englishSmallNumbers[number - 1]
+    number < 100 -> {
+        val tens = englishTens[number / 10]
+        val ones = number % 10
+        if (ones == 0) tens else tens + "-" + englishSmallNumbers[ones - 1]
+    }
+    number == 100 -> "one hundred"
+    else -> number.toString()
+}
+
+private fun englishCountingItems(): List<String> =
+    (1..100).map { it.toString() + " — " + englishNumberWords(it) }
+
     val all = listOf(
         Lesson("स्वर", "हिंदी के स्वर पहचानें और बोलें", "अ", "हिंदी भाषा", listOf("अ", "आ", "इ", "ई", "उ", "ऊ", "ऋ", "ए", "ऐ", "ओ", "औ", "अं", "अः")),
         Lesson("व्यंजन", "क से ज्ञ तक हिंदी व्यंजन", "क", "हिंदी भाषा", listOf("क","ख","ग","घ","ङ","च","छ","ज","झ","ञ","ट","ठ","ड","ढ","ण","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह","क्ष","त्र","ज्ञ")),
@@ -32,11 +53,11 @@ private fun hindiCountingItems(): List<String> =
         Lesson("ABC अक्षर", "English alphabet A to Z", "A", "English सीखें", ('A'..'Z').map { it.toString() }, "en-IN", Color(0xFFFFF0D9)),
         Lesson("English Phonics", "Letter sounds and simple words", "🔤", "English सीखें", listOf("A for Apple","B for Ball","C for Cat","D for Dog","E for Elephant","F for Fish","G for Grapes","H for Hen","I for Ice cream","J for Jug","K for Kite","L for Lion","M for Mango","N for Nest","O for Orange","P for Parrot","Q for Queen","R for Rabbit","S for Sun","T for Tiger","U for Umbrella","V for Van","W for Watch","X for Xylophone","Y for Yak","Z for Zebra"), "en-IN", Color(0xFFFFF0D9)),
         Lesson("हिंदी गिनती", "१ से १०० तक अंक और शब्दों में गिनती", "१", "गिनती और गणित", hindiCountingItems()),
-        Lesson("English Numbers", "Counting from 1 to 100", "1", "गिनती और गणित", (1..100).map { it.toString() }, "en-IN", Color(0xFFFFF0D9)),
+        Lesson("English Numbers", "Numbers and number names from 1 to 100", "1", "गिनती और गणित", englishCountingItems(), "en-IN", Color(0xFFFFF0D9)),
         Lesson("पहाड़े", "२ से २० तक गुणा पहाड़े", "×", "गिनती और गणित", (2..20).map { n -> (1..10).joinToString("   ") { "$n × $it = ${n * it}" } }),
-        Lesson("जानवर", "जानवरों के नाम पहचानें", "🐘", "रोचक ज्ञान", listOf("शेर","हाथी","घोड़ा","गाय","कुत्ता","बिल्ली","बंदर","भालू","हिरण","ऊँट","जिराफ","खरगोश")),
-        Lesson("फल", "फल और उनके नाम", "🍎", "रोचक ज्ञान", listOf("आम","सेब","केला","अंगूर","संतरा","अमरूद","अनार","पपीता","तरबूज","नाशपाती","लीची","जामुन")),
-        Lesson("रंग", "रंगों को पहचानें", "🎨", "रोचक ज्ञान", listOf("लाल","नीला","हरा","पीला","नारंगी","गुलाबी","बैंगनी","काला","सफेद","भूरा")),
+        Lesson("जानवर", "जानवरों के नाम पहचानें", "🐘", "रोचक ज्ञान", listOf("शेर — Lion","हाथी — Elephant","घोड़ा — Horse","गाय — Cow","कुत्ता — Dog","बिल्ली — Cat","बंदर — Monkey","भालू — Bear","हिरण — Deer","ऊँट — Camel","जिराफ — Giraffe","खरगोश — Rabbit")),
+        Lesson("फल", "फल और उनके नाम", "🍎", "रोचक ज्ञान", listOf("आम — Mango","सेब — Apple","केला — Banana","अंगूर — Grapes","संतरा — Orange","अमरूद — Guava","अनार — Pomegranate","पपीता — Papaya","तरबूज — Watermelon","नाशपाती — Pear","लीची — Lychee","जामुन — Java plum")),
+        Lesson("रंग", "रंगों को पहचानें", "🎨", "रोचक ज्ञान", listOf("लाल — Red","नीला — Blue","हरा — Green","पीला — Yellow","नारंगी — Orange","गुलाबी — Pink","बैंगनी — Purple","काला — Black","सफेद — White","भूरा — Brown")),
         Lesson("Emojis", "भाव और संकेत पहचानें", "😀", "रोचक ज्ञान", listOf("😀 खुश","😢 उदास","😍 प्रसन्न","😮 आश्चर्य","😴 नींद","👏 ताली","🙏 नमस्ते","⭐ तारा")),
         Lesson("English Rhymes", "Short English rhymes", "🎶", "English सीखें", listOf("Little seed, wake and grow.\nDrink the rain and feel the glow.\nReach up gently to the sun.\nGrowing tall is lots of fun.","One small bird sits in a tree.\nSinging songs for you and me.\nFlap your wings and touch the sky.\nWatch the fluffy clouds drift by.","Count the raindrops, one by one.\nAfter rain comes out the sun.\nLearn and laugh throughout the day.\nKnowledge lights a happy way.","Red and yellow, blue and green.\nName the colors that you have seen.\nLook around and you will know.\nMany colors make life glow."), "en-IN", Color(0xFFFFF0D9))
     )
