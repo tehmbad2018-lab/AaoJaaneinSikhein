@@ -1,6 +1,14 @@
 package com.aaojanenseekhen.app
 
 import android.os.Bundle
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,6 +32,36 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+
+private fun photoIndexFor(lessonTitle: String, itemIndex: Int): Int? = when (lessonTitle) {
+    "मात्राएँ" -> when (itemIndex) { in 0..9 -> itemIndex; 11 -> 11; else -> null }
+    "English Phonics" -> mapOf(0 to 12, 4 to 14, 6 to 11, 11 to 15, 12 to 1)[itemIndex]
+    "जानवर" -> mapOf(0 to 15, 1 to 14)[itemIndex]
+    "फल" -> mapOf(0 to 1, 1 to 12, 2 to 13, 3 to 11, 6 to 0)[itemIndex]
+    else -> null
+}
+
+@Composable
+private fun LearningPhoto(photoIndex: Int, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val bitmap = remember(context) {
+        BitmapFactory.decodeResource(context.resources, R.drawable.learning_photos).asImageBitmap()
+    }
+    Canvas(modifier) {
+        val cellWidth = bitmap.width / 4
+        val cellHeight = bitmap.height / 4
+        val column = photoIndex % 4
+        val row = photoIndex / 4
+        drawImage(
+            image = bitmap,
+            srcOffset = IntOffset(column * cellWidth, row * cellHeight),
+            srcSize = IntSize(cellWidth, cellHeight),
+            dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+            filterQuality = FilterQuality.Medium
+        )
+    }
+}
 
 private val Navy = Color(0xFF18324B)
 private val Teal = Color(0xFF087F8C)
@@ -200,6 +238,10 @@ private fun LessonPage(
             item {
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        photoIndexFor(lesson.title, index)?.let { photo ->
+                            LearningPhoto(photo, Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(16.dp)))
+                            Spacer(Modifier.height(12.dp))
+                        }
                         Text(lesson.items[index], color = Navy, fontSize = if (lesson.items[index].length > 24) 27.sp else 42.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(12.dp))
                         Text("${index + 1} / ${lesson.items.size}", color = Color.Gray)
@@ -245,6 +287,9 @@ private fun LessonPage(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
+                        }
+                        photoIndexFor(lesson.title, i)?.let { photo ->
+                            LearningPhoto(photo, Modifier.size(76.dp).clip(RoundedCornerShape(12.dp)))
                         }
                         Text(
                             lesson.items[i],
