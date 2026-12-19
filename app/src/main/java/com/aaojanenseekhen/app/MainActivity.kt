@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         speech = HindiSpeech(this)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Teal, secondary = Color(0xFFFFB547), background = Page, surface = Color.White, onSurface = Navy)) {
-                LearningApp({ text, lang -> speech.speak(text, lang) }, { speech.stop() })
+                LearningApp({ text, lang -> val parts = text.split("|||", limit = 2); if (parts.size == 2) speech.speakWithPause(parts[0], parts[1], lang) else speech.speak(text, lang) }, { speech.stop() })
             }
         }
     }
