@@ -71,6 +71,7 @@ private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
             speak = speak,
             stop = stop,
             isCompleted = completedLessons.contains(lesson!!.title),
+            progressPrefs = progressPrefs,
             onComplete = {
                 val title = lesson!!.title
                 if (!completedLessons.contains(title)) {
@@ -83,13 +84,14 @@ private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
         else when (page) {
             "quiz" -> QuizPage(speak, Modifier.padding(pad))
             "settings" -> SettingsPage(speak, stop, Modifier.padding(pad))
-            else -> HomePage(page == "home", { lesson = it }, completedLessons.size, Modifier.padding(pad))
+            else -> HomePage(page == "home", { lesson = it }, completedLessons.toSet(), Modifier.padding(pad))
         }
     }
 }
 
 @Composable
-private fun HomePage(home: Boolean, open: (Lesson) -> Unit, completedCount: Int, modifier: Modifier = Modifier) {
+private fun HomePage(home: Boolean, open: (Lesson) -> Unit, completedLessons: Set<String>, modifier: Modifier = Modifier) {
+    val completedCount = completedLessons.size
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (home) {
             item {
@@ -131,15 +133,15 @@ private fun HomePage(home: Boolean, open: (Lesson) -> Unit, completedCount: Int,
                 }
             }
         } else item { Text("सभी सीखने के विषय", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
-        item { LessonGroup("हिंदी भाषा", Lessons.all.filter { it.group == "हिंदी भाषा" }, open) }
-        item { LessonGroup("English सीखें", Lessons.all.filter { it.group == "English सीखें" }, open) }
-        item { LessonGroup("गिनती और गणित", Lessons.all.filter { it.group == "गिनती और गणित" }, open) }
-        item { LessonGroup("रोचक ज्ञान", Lessons.all.filter { it.group == "रोचक ज्ञान" }, open) }
+        item { LessonGroup("हिंदी भाषा", Lessons.all.filter { it.group == "हिंदी भाषा" }, completedLessons, open) }
+        item { LessonGroup("English सीखें", Lessons.all.filter { it.group == "English सीखें" }, completedLessons, open) }
+        item { LessonGroup("गिनती और गणित", Lessons.all.filter { it.group == "गिनती और गणित" }, completedLessons, open) }
+        item { LessonGroup("रोचक ज्ञान", Lessons.all.filter { it.group == "रोचक ज्ञान" }, completedLessons, open) }
     }
 }
 
 @Composable
-private fun LessonGroup(title: String, lessons: List<Lesson>, open: (Lesson) -> Unit) {
+private fun LessonGroup(title: String, lessons: List<Lesson>, completedLessons: Set<String>, open: (Lesson) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(title, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         lessons.forEach { lesson ->
@@ -149,8 +151,17 @@ private fun LessonGroup(title: String, lessons: List<Lesson>, open: (Lesson) -> 
                     Column(Modifier.weight(1f).padding(start = 13.dp)) {
                         Text(lesson.title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Text(lesson.subtitle, color = Color.Gray, fontSize = 12.sp)
+                        if (completedLessons.contains(lesson.title)) {
+                            Text("✓ पाठ पूरा", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text("अभी सीखना बाकी", color = Color.Gray, fontSize = 11.sp)
+                        }
                     }
-                    Icon(Icons.Default.ChevronRight, null, tint = Teal)
+                    Icon(
+                        if (completedLessons.contains(lesson.title)) Icons.Default.CheckCircle else Icons.Default.ChevronRight,
+                        null,
+                        tint = if (completedLessons.contains(lesson.title)) Teal else Color.Gray
+                    )
                 }
             }
         }
@@ -164,10 +175,21 @@ private fun LessonPage(
     speak: (String, String) -> Unit,
     stop: () -> Unit,
     isCompleted: Boolean,
+    progressPrefs: android.content.SharedPreferences,
     onComplete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var index by remember(lesson) { mutableIntStateOf(0) }
+    var index by remember(lesson) {
+        mutableIntStateOf(
+            progressPrefs.getInt("last_index_${lesson.title}", 0)
+                .coerceIn(0, (lesson.items.size - 1).coerceAtLeast(0))
+        )
+    }
+    LaunchedEffect(index, lesson.title) {
+        if (!isCompleted) {
+            progressPrefs.edit().putInt("last_index_${lesson.title}", index).apply()
+        }
+    }
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().background(Color.White).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, "वापस") }
