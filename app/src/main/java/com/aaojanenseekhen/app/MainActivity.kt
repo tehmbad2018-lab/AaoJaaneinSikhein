@@ -160,26 +160,61 @@ private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modif
         Quiz("A के बाद कौन-सा अक्षर आता है?", "B", listOf("C", "B", "D")),
         Quiz("2 + 3 = ?", "5", listOf("4", "5", "6")),
         Quiz("एक सप्ताह में कितने दिन होते हैं?", "7", listOf("5", "7", "8")),
-        Quiz("आम किस मौसम का प्रमुख फल है?", "गर्मी", listOf("सर्दी", "गर्मी", "बरसात"))
+        Quiz("आम किस मौसम का प्रमुख फल है?", "गर्मी", listOf("सर्दी", "गर्मी", "बरसात")),
+        Quiz("क + ा मिलकर क्या बनता है?", "का", listOf("कि", "कु", "का")),
+        Quiz("5 × 2 = ?", "10", listOf("7", "10", "12")),
+        Quiz("सूरज किस दिशा से निकलता है?", "पूर्व", listOf("पश्चिम", "उत्तर", "पूर्व")),
+        Quiz("गाय हमें क्या देती है?", "दूध", listOf("दूध", "ऊन", "शहद")),
+        Quiz("10 - 1 = ?", "9", listOf("8", "9", "11")),
+        Quiz("B for क्या होता है?", "Ball", listOf("Apple", "Ball", "Cat")),
+        Quiz("घास का सामान्य रंग क्या होता है?", "हरा", listOf("लाल", "हरा", "नीला"))
     )
     var number by remember { mutableIntStateOf(0) }
+    var score by remember { mutableIntStateOf(0) }
     var answer by remember(number) { mutableStateOf<String?>(null) }
-    val q = questions[number % questions.size]
+    var finished by remember { mutableStateOf(false) }
+
     Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("अभ्यास और प्रश्नोत्तरी", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-        Text("सीखी हुई बातों को याद करके उत्तर दें।", color = Color.Gray)
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("प्रश्न ${number + 1}", color = Teal, fontWeight = FontWeight.Bold)
-                Text(q.question, color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                q.options.forEach { option ->
-                    OutlinedButton(onClick = { answer = option }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (answer == option) Pale else Color.White)) { Text(option) }
+        Text("12 प्रश्नों के उत्तर देकर अपना अभ्यास जाँचें।", color = Color.Gray)
+        if (finished) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Default.EmojiEvents, null, tint = Teal, modifier = Modifier.size(48.dp))
+                    Text("अभ्यास पूरा हुआ!", color = Navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("$score / ${questions.size}", color = Teal, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("आपने ${questions.size} में से $score सही उत्तर दिए।", color = Color.Gray)
+                    Button(onClick = { number = 0; score = 0; answer = null; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("फिर से अभ्यास करें") }
                 }
-                if (answer != null) Text(if (answer == q.correct) "सही उत्तर! बहुत अच्छा।" else "सही उत्तर: ${q.correct}", color = Teal, fontWeight = FontWeight.Bold)
-                Button(onClick = { number++; answer = null }, modifier = Modifier.fillMaxWidth()) { Text("अगला प्रश्न") }
             }
+        } else {
+            Text("प्रश्न ${number + 1} / ${questions.size}", color = Teal, fontWeight = FontWeight.Bold)
+            LinearProgressIndicator(progress = { (number + 1).toFloat() / questions.size }, modifier = Modifier.fillMaxWidth())
+            val q = questions[number]
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(q.question, color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    q.options.forEach { option ->
+                        OutlinedButton(
+                            onClick = { if (answer == null) { answer = option; if (option == q.correct) score++ } },
+                            enabled = answer == null,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (answer == option) Pale else Color.White,
+                                disabledContentColor = Navy
+                            )
+                        ) { Text(option) }
+                    }
+                    if (answer != null) {
+                        Text(if (answer == q.correct) "सही उत्तर! बहुत अच्छा।" else "सही उत्तर: ${q.correct}", color = Teal, fontWeight = FontWeight.Bold)
+                        Button(onClick = { if (number == questions.lastIndex) finished = true else number++ }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (number == questions.lastIndex) "परिणाम देखें" else "अगला प्रश्न")
+                        }
+                    }
+                }
+            }
+            OutlinedButton(onClick = { speak(q.question, "hi-IN") }) { Icon(Icons.Default.VolumeUp, null); Text(" प्रश्न सुनें") }
         }
-        OutlinedButton(onClick = { speak(q.question, "hi-IN") }) { Icon(Icons.Default.VolumeUp, null); Text(" प्रश्न सुनें") }
     }
 }
 
