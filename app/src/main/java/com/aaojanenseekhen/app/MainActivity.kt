@@ -225,10 +225,39 @@ private fun LessonPage(
             }
             item { Text("सभी पाठ", color = Teal, fontWeight = FontWeight.Bold) }
             items(lesson.items.size) { i ->
-                Row(Modifier.fillMaxWidth().background(if (i == index) Pale else Color.White, RoundedCornerShape(13.dp)).clickable { index = i }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${i + 1}.", color = Teal, fontWeight = FontWeight.Bold)
-                    Text(lesson.items[i], Modifier.weight(1f).padding(start = 10.dp), color = Navy, fontSize = 17.sp)
-                    IconButton(onClick = { speak(lesson.items[i], lesson.language) }) { Icon(Icons.Default.VolumeUp, null, tint = Teal) }
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { index = i },
+                    shape = RoundedCornerShape(17.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (i == index) Pale else Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (i == index) 2.dp else 1.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(38.dp).background(if (i == index) Teal else Color(0xFFEAF0F4), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "${i + 1}",
+                                color = if (i == index) Color.White else Navy,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                        }
+                        Text(
+                            lesson.items[i],
+                            Modifier.weight(1f).padding(horizontal = 12.dp),
+                            color = Navy,
+                            fontSize = if (lesson.items[i].length > 45) 15.sp else 18.sp,
+                            fontWeight = if (i == index) FontWeight.Bold else FontWeight.Medium,
+                            lineHeight = 25.sp
+                        )
+                        IconButton(onClick = { speak(lesson.items[i], lesson.language) }) {
+                            Icon(Icons.Default.VolumeUp, "सुनें", tint = Teal)
+                        }
+                    }
                 }
             }
         }
