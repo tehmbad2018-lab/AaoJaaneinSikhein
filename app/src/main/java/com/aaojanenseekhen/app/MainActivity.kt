@@ -155,28 +155,51 @@ private fun LessonPage(lesson: Lesson, back: () -> Unit, speak: (String, String)
 
 @Composable
 private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modifier) {
-    val questions = listOf(
-        Quiz("हिंदी वर्णमाला में स्वर किसे कहते हैं?", "जिनका उच्चारण बिना रुकावट होता है", listOf("जिनका उच्चारण बिना रुकावट होता है", "जिनमें मात्रा नहीं होती", "केवल अंग्रेज़ी अक्षर")),
-        Quiz("A के बाद कौन-सा अक्षर आता है?", "B", listOf("C", "B", "D")),
-        Quiz("2 + 3 = ?", "5", listOf("4", "5", "6")),
-        Quiz("एक सप्ताह में कितने दिन होते हैं?", "7", listOf("5", "7", "8")),
-        Quiz("आम किस मौसम का प्रमुख फल है?", "गर्मी", listOf("सर्दी", "गर्मी", "बरसात")),
-        Quiz("क + ा मिलकर क्या बनता है?", "का", listOf("कि", "कु", "का")),
-        Quiz("5 × 2 = ?", "10", listOf("7", "10", "12")),
-        Quiz("सूरज किस दिशा से निकलता है?", "पूर्व", listOf("पश्चिम", "उत्तर", "पूर्व")),
-        Quiz("गाय हमें क्या देती है?", "दूध", listOf("दूध", "ऊन", "शहद")),
-        Quiz("10 - 1 = ?", "9", listOf("8", "9", "11")),
-        Quiz("B for क्या होता है?", "Ball", listOf("Apple", "Ball", "Cat")),
-        Quiz("घास का सामान्य रंग क्या होता है?", "हरा", listOf("लाल", "हरा", "नीला"))
+    val questionSets = mapOf(
+        "आसान" to listOf(
+            Quiz("A के बाद कौन-सा अक्षर आता है?", "B", listOf("C", "B", "D")),
+            Quiz("2 + 3 = ?", "5", listOf("4", "5", "6")),
+            Quiz("गाय हमें क्या देती है?", "दूध", listOf("दूध", "ऊन", "शहद")),
+            Quiz("कौन-सा फल पीले रंग का होता है?", "केला", listOf("सेब", "केला", "अंगूर")),
+            Quiz("घास का सामान्य रंग क्या होता है?", "हरा", listOf("लाल", "हरा", "नीला")),
+            Quiz("B for क्या होता है?", "Ball", listOf("Apple", "Ball", "Cat"))
+        ),
+        "मध्यम" to listOf(
+            Quiz("हिंदी वर्णमाला में स्वर किसे कहते हैं?", "जिनका उच्चारण बिना रुकावट होता है", listOf("जिनका उच्चारण बिना रुकावट होता है", "जिनमें मात्रा नहीं होती", "केवल अंग्रेज़ी अक्षर")),
+            Quiz("क + ा मिलकर क्या बनता है?", "का", listOf("कि", "कु", "का")),
+            Quiz("5 × 2 = ?", "10", listOf("7", "10", "12")),
+            Quiz("कौन-सा जानवर लंबी गर्दन के लिए प्रसिद्ध है?", "जिराफ", listOf("घोड़ा", "जिराफ", "बिल्ली")),
+            Quiz("आम किस मौसम का प्रमुख फल है?", "गर्मी", listOf("सर्दी", "गर्मी", "बरसात")),
+            Quiz("एक सप्ताह में कितने दिन होते हैं?", "7", listOf("5", "7", "8"))
+        ),
+        "चुनौती" to listOf(
+            Quiz("सूरज किस दिशा से निकलता है?", "पूर्व", listOf("पश्चिम", "उत्तर", "पूर्व")),
+            Quiz("10 - 1 = ?", "9", listOf("8", "9", "11")),
+            Quiz("100 का अंग्रेज़ी नाम क्या है?", "One hundred", listOf("One thousand", "One hundred", "Ten")),
+            Quiz("कौन-सा फल बाहर से हरा और अंदर से लाल हो सकता है?", "तरबूज", listOf("तरबूज", "नींबू", "अंगूर")),
+            Quiz("शेर को अंग्रेज़ी में क्या कहते हैं?", "Lion", listOf("Tiger", "Lion", "Bear")),
+            Quiz("8 × 7 = ?", "56", listOf("54", "56", "64"))
+        )
     )
-    var number by remember { mutableIntStateOf(0) }
-    var score by remember { mutableIntStateOf(0) }
-    var answer by remember(number) { mutableStateOf<String?>(null) }
-    var finished by remember { mutableStateOf(false) }
+    var level by remember { mutableStateOf("आसान") }
+    val questions = questionSets.getValue(level)
+    var number by remember(level) { mutableIntStateOf(0) }
+    var score by remember(level) { mutableIntStateOf(0) }
+    var answer by remember(level, number) { mutableStateOf<String?>(null) }
+    var finished by remember(level) { mutableStateOf(false) }
 
-    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("अभ्यास और प्रश्नोत्तरी", color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-        Text("12 प्रश्नों के उत्तर देकर अपना अभ्यास जाँचें।", color = Color.Gray)
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("अभ्यास और प्रश्नोत्तरी", color = Navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+        Text("अपना स्तर चुनें और सीखने का अभ्यास करें।", color = Color.Gray)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("आसान", "मध्यम", "चुनौती").forEach { item ->
+                FilterChip(
+                    selected = level == item,
+                    onClick = { level = item },
+                    label = { Text(item) }
+                )
+            }
+        }
         if (finished) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -184,16 +207,16 @@ private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modif
                     Text("अभ्यास पूरा हुआ!", color = Navy, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("$score / ${questions.size}", color = Teal, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                     Text("आपने ${questions.size} में से $score सही उत्तर दिए।", color = Color.Gray)
-                    Button(onClick = { number = 0; score = 0; answer = null; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("फिर से अभ्यास करें") }
+                    Button(onClick = { number = 0; score = 0; finished = false }, modifier = Modifier.fillMaxWidth()) { Text("फिर से अभ्यास करें") }
                 }
             }
         } else {
-            Text("प्रश्न ${number + 1} / ${questions.size}", color = Teal, fontWeight = FontWeight.Bold)
+            Text("स्तर: $level  •  प्रश्न ${number + 1} / ${questions.size}", color = Teal, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(progress = { (number + 1).toFloat() / questions.size }, modifier = Modifier.fillMaxWidth())
             val q = questions[number]
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(q.question, color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(q.question, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     q.options.forEach { option ->
                         OutlinedButton(
                             onClick = { if (answer == null) { answer = option; if (option == q.correct) score++ } },
