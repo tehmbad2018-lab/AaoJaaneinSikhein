@@ -133,22 +133,50 @@ private fun HomePage(home: Boolean, open: (Lesson) -> Unit, completedLessons: Se
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (home) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("नमस्ते! 👋", color = Teal, fontWeight = FontWeight.Bold)
-                        Text("आओ जानें सीखें", color = Navy, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("खेल-खेल में नई बातें सीखें", color = Color.Gray)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(2.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("नमस्ते! 👋", color = Teal, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("आओ जानें सीखें", color = Navy, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("हर दिन कुछ नया सीखें", color = Color(0xFF657789), fontSize = 13.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFFE5A12B), modifier = Modifier.size(15.dp))
+                                Text("पढ़ें • सुनें • समझें • अभ्यास करें", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        Box(
+                            Modifier.size(68.dp).background(Brush.linearGradient(listOf(Color(0xFFDDF4F0), Color(0xFFE8EFFB))), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.School, null, tint = Teal, modifier = Modifier.size(40.dp))
+                        }
                     }
-                    Box(Modifier.size(54.dp).background(Pale, CircleShape), contentAlignment = Alignment.Center) { Icon(Icons.Default.School, null, tint = Teal, modifier = Modifier.size(32.dp)) }
                 }
             }
             item {
-                Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Teal, Color(0xFF225A83))), RoundedCornerShape(20.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("आज कुछ नया सीखें", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("पढ़ें • सुनें • दोहराएँ • अभ्यास करें", color = Color.White)
+                Row(
+                    Modifier.fillMaxWidth().background(
+                        Brush.linearGradient(listOf(Color(0xFF087F8C), Color(0xFF183E65), Color(0xFF263B67))),
+                        RoundedCornerShape(22.dp)
+                    ).padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("चलो, सीखना शुरू करें!", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("छोटे कदम • नई खोज • रोज़ अभ्यास", color = Color(0xFFE4F4F5), fontSize = 13.sp)
+                        Surface(color = Color.White.copy(alpha = 0.16f), shape = RoundedCornerShape(50)) {
+                            Text("आपकी सीखने की दुनिया", Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFFFFD27A), modifier = Modifier.size(34.dp))
+                    Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFFFFD27A), modifier = Modifier.size(42.dp))
                 }
             }
             item {
@@ -181,9 +209,9 @@ private fun HomePage(home: Boolean, open: (Lesson) -> Unit, completedLessons: Se
 @Composable
 private fun LessonGroup(title: String, lessons: List<Lesson>, completedLessons: Set<String>, open: (Lesson) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(title, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(4.dp).height(20.dp).background(Teal, RoundedCornerShape(4.dp))); Text(title, Modifier.padding(start = 9.dp), color = Navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp) }
         lessons.forEach { lesson ->
-            Card(Modifier.fillMaxWidth().clickable { open(lesson) }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
+            Card(Modifier.fillMaxWidth().clickable { open(lesson) }, shape = RoundedCornerShape(19.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
                 Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(48.dp).background(lesson.tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text(lesson.icon, fontSize = 25.sp) }
                     Column(Modifier.weight(1f).padding(start = 13.dp)) {
