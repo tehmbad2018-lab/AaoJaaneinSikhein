@@ -96,40 +96,232 @@ private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
     }
     var page by remember { mutableStateOf("home") }
     var lesson by remember { mutableStateOf<Lesson?>(null) }
+    var selectedGrade by remember { mutableStateOf<GradeLevel?>(null) }
+    var selectedSubject by remember { mutableStateOf<SubjectDefinition?>(null) }
+
+    fun openClasses() {
+        stop()
+        lesson = null
+        selectedGrade = null
+        selectedSubject = null
+        page = "classes"
+    }
+
     Scaffold(containerColor = Page, bottomBar = {
         NavigationBar(containerColor = Color.White) {
-            listOf(Triple("home", "होम", Icons.Default.Home), Triple("learn", "सीखें", Icons.Default.MenuBook), Triple("quiz", "अभ्यास", Icons.Default.Quiz), Triple("settings", "सेटिंग", Icons.Default.Settings)).forEach { (id, label, icon) ->
-                NavigationBarItem(selected = page == id && lesson == null, onClick = { page = id; lesson = null }, icon = { Icon(icon, null) }, label = { Text(label) })
+            listOf(
+                Triple("home", "होम", Icons.Default.Home),
+                Triple("classes", "कक्षाएँ", Icons.Default.MenuBook),
+                Triple("quiz", "अभ्यास", Icons.Default.Quiz),
+                Triple("settings", "सेटिंग", Icons.Default.Settings)
+            ).forEach { (id, label, icon) ->
+                NavigationBarItem(
+                    selected = (page == id || (id == "classes" && page in listOf("subjects", "course"))) && lesson == null,
+                    onClick = {
+                        stop()
+                        lesson = null
+                        if (id == "classes") {
+                            selectedGrade = null
+                            selectedSubject = null
+                        }
+                        page = id
+                    },
+                    icon = { Icon(icon, null) },
+                    label = { Text(label) }
+                )
             }
         }
     }) { pad ->
-        if (lesson?.title == "पहाड़े") MultiplicationTablesPage(
-            back = { stop(); lesson = null },
-            speak = speak,
-            stop = stop,
-            modifier = Modifier.padding(pad)
-        )
-        else if (lesson != null) LessonPage(
-            lesson = lesson!!,
-            back = { stop(); lesson = null },
-            speak = speak,
-            stop = stop,
-            isCompleted = completedLessons.contains(lesson!!.title),
-            progressPrefs = progressPrefs,
-            onComplete = {
-                val title = lesson!!.title
-                if (!completedLessons.contains(title)) {
-                    completedLessons.add(title)
-                    progressPrefs.edit().putStringSet("completed_lessons", completedLessons.toSet()).apply()
-                }
-            },
-            modifier = Modifier.padding(pad)
-        )
-        else when (page) {
-            "quiz" -> QuizPage(speak, Modifier.padding(pad))
-            "settings" -> SettingsPage(speak, stop, Modifier.padding(pad))
-            else -> HomePage(page == "home", { lesson = it }, completedLessons.toSet(), Modifier.padding(pad))
+        when {
+            lesson?.title == "पहाड़े" -> MultiplicationTablesPage(
+                back = { stop(); lesson = null },
+                speak = speak,
+                stop = stop,
+                modifier = Modifier.padding(pad)
+            )
+            lesson != null -> LessonPage(
+                lesson = lesson!!,
+                back = { stop(); lesson = null },
+                speak = speak,
+                stop = stop,
+                isCompleted = completedLessons.contains(lesson!!.title),
+                progressPrefs = progressPrefs,
+                onComplete = {
+                    val title = lesson!!.title
+                    if (!completedLessons.contains(title)) {
+                        completedLessons.add(title)
+                        progressPrefs.edit().putStringSet("completed_lessons", completedLessons.toSet()).apply()
+                    }
+                },
+                modifier = Modifier.padding(pad)
+            )
+            page == "classes" -> ClassSelectionPage(
+                onBack = { page = "home" },
+                onSelect = { selectedGrade = it; selectedSubject = null; page = "subjects" },
+                modifier = Modifier.padding(pad)
+            )
+            page == "subjects" && selectedGrade != null -> SubjectSelectionPage(
+                grade = selectedGrade!!,
+                onBack = { page = "classes"; selectedGrade = null },
+                onSelect = { selectedSubject = it; page = "course" },
+                modifier = Modifier.padding(pad)
+            )
+            page == "course" && selectedGrade != null && selectedSubject != null -> SubjectCoursePage(
+                grade = selectedGrade!!,
+                subject = selectedSubject!!,
+                onBack = { page = "subjects"; selectedSubject = null },
+                modifier = Modifier.padding(pad)
+            )
+            page == "quiz" -> QuizPage(speak, Modifier.padding(pad))
+            page == "settings" -> SettingsPage(speak, stop, Modifier.padding(pad))
+            else -> HomePage(true, { lesson = it }, completedLessons.toSet(), Modifier.padding(pad))
         }
+    }
+}
+
+@Composable
+private fun ClassSelectionPage(
+    onBack: () -> Unit,
+    onSelect: (GradeLevel) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "वापस") }
+                Column {
+                    Text("अपनी कक्षा चुनें", color = Navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Choose your class", color = Color.Gray, fontSize = 13.sp)
+                }
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F4FF))) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("नर्सरी से कक्षा 5 तक", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("हर कक्षा के विषय और पाठ क्रम से व्यवस्थित किए जाएँगे।", color = Color(0xFF365A76), fontSize = 13.sp)
+                }
+            }
+        }
+        items(CurriculumCatalog.grades) { grade ->
+            val index = CurriculumCatalog.grades.indexOf(grade)
+            val tint = listOf(
+                Color(0xFFE5F3FF), Color(0xFFFFF0D9), Color(0xFFE8F6EC),
+                Color(0xFFF4EAFE), Color(0xFFFFE9EE), Color(0xFFE8F4F5),
+                Color(0xFFFFF3DF), Color(0xFFECEFFF)
+            )[index]
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(grade) },
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(2.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(52.dp).background(tint, RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                        Text(if (index < 3) "🎒" else "📚", fontSize = 25.sp)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(grade.titleHindi, color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(grade.titleEnglish + " • " + grade.ageLabel, color = Color.Gray, fontSize = 12.sp)
+                        Text(if (grade.stage == CurriculumStage.FOUNDATIONAL) "आधारभूत चरण" else "तैयारी चरण", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = Teal)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubjectSelectionPage(
+    grade: GradeLevel,
+    onBack: () -> Unit,
+    onSelect: (SubjectDefinition) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val subjects = CurriculumCatalog.subjectsFor(grade)
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "कक्षा चुनें") }
+                Column {
+                    Text(grade.titleHindi, color = Navy, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(grade.titleEnglish + " • विषय चुनें", color = Color.Gray, fontSize = 13.sp)
+                }
+            }
+        }
+        items(subjects) { subject ->
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(subject) },
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(2.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(50.dp).background(Color(0xFFE8F4F5), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                        Text(subject.icon, fontSize = 24.sp)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(subject.titleHindi, color = Navy, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text(subject.titleEnglish, color = Teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(subject.approachHindi, color = Color.Gray, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = Teal)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubjectCoursePage(
+    grade: GradeLevel,
+    subject: SubjectDefinition,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier.fillMaxSize().padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "विषय सूची") }
+            Column {
+                Text(grade.titleHindi + " • " + subject.titleHindi, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text(subject.titleEnglish + " • " + grade.titleEnglish, color = Color.Gray, fontSize = 12.sp)
+            }
+        }
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(58.dp).background(Color(0xFFE8F4F5), RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
+                    Text(subject.icon, fontSize = 30.sp)
+                }
+                Text("इस विषय का पाठ्यक्रम तैयार किया जा रहा है", color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "इस कक्षा के लिए अध्याय, सीखने के लक्ष्य, उदाहरण, गतिविधियाँ और हिंदी-अंग्रेजी सुनने की सामग्री क्रमशः जोड़ी जाएगी।",
+                    color = Color(0xFF536779),
+                    fontSize = 14.sp,
+                    lineHeight = 21.sp
+                )
+                Text("पाठ्यक्रम की दिशा", color = Teal, fontWeight = FontWeight.Bold)
+                Text(subject.approachHindi, color = Navy, fontSize = 14.sp)
+                Text(subject.approachEnglish, color = Color.Gray, fontSize = 13.sp)
+                Divider(color = Color(0xFFE7EDF1))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.VolumeUp, null, tint = Teal)
+                    Text("हर पाठ में सुनने की सुविधा रखी जाएगी।", Modifier.padding(start = 8.dp), color = Navy, fontSize = 13.sp)
+                }
+            }
+        }
+        Text("पुरानी अध्ययन सामग्री अभी होम स्क्रीन पर उपलब्ध है।", color = Color.Gray, fontSize = 12.sp)
     }
 }
 
