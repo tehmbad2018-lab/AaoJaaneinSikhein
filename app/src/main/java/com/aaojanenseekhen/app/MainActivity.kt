@@ -103,7 +103,13 @@ private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
             }
         }
     }) { pad ->
-        if (lesson != null) LessonPage(
+        if (lesson?.title == "पहाड़े") MultiplicationTablesPage(
+            back = { stop(); lesson = null },
+            speak = speak,
+            stop = stop,
+            modifier = Modifier.padding(pad)
+        )
+        else if (lesson != null) LessonPage(
             lesson = lesson!!,
             back = { stop(); lesson = null },
             speak = speak,
@@ -337,6 +343,114 @@ private fun LessonPage(
     }
 }
 
+private fun tableHindiWord(number: Int): String =
+    Lessons.all.first { it.title == "हिंदी गिनती" }.items[number - 1].substringAfter("—").trim()
+
+private val tableEnglishWords = listOf(
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three",
+    "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine",
+    "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five",
+    "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty", "forty-one",
+    "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven",
+    "forty-eight", "forty-nine", "fifty", "fifty-one", "fifty-two", "fifty-three",
+    "fifty-four", "fifty-five", "fifty-six", "fifty-seven", "fifty-eight", "fifty-nine",
+    "sixty", "sixty-one", "sixty-two", "sixty-three", "sixty-four", "sixty-five",
+    "sixty-six", "sixty-seven", "sixty-eight", "sixty-nine", "seventy", "seventy-one",
+    "seventy-two", "seventy-three", "seventy-four", "seventy-five", "seventy-six",
+    "seventy-seven", "seventy-eight", "seventy-nine", "eighty", "eighty-one", "eighty-two",
+    "eighty-three", "eighty-four", "eighty-five", "eighty-six", "eighty-seven", "eighty-eight",
+    "eighty-nine", "ninety", "ninety-one", "ninety-two", "ninety-three", "ninety-four",
+    "ninety-five", "ninety-six", "ninety-seven", "ninety-eight", "ninety-nine", "one hundred"
+)
+
+@Composable
+private fun MultiplicationTablesPage(
+    back: () -> Unit,
+    speak: (String, String) -> Unit,
+    stop: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var language by remember { mutableStateOf("hi") }
+    var selectedTable by remember { mutableIntStateOf(2) }
+    val langCode = if (language == "hi") "hi-IN" else "en-IN"
+    val tableTitle = if (language == "hi") "${selectedTable} का पहाड़ा" else "Table of ${selectedTable}"
+    fun spokenLine(multiplier: Int): String {
+        val product = selectedTable * multiplier
+        return if (language == "hi") {
+            "${tableHindiWord(selectedTable)} गुणा ${tableHindiWord(multiplier)} बराबर ${tableHindiWord(product)}"
+        } else {
+            "${tableEnglishWords[selectedTable - 1]} times ${tableEnglishWords[multiplier - 1]} equals ${tableEnglishWords[product - 1]}"
+        }
+    }
+    Column(modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = { stop(); back() }) { Icon(Icons.Default.ArrowBack, "वापस") }
+            Column(Modifier.weight(1f)) {
+                Text("पहाड़े", color = Navy, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                Text("चुनें • पढ़ें • सुनें • याद करें", color = Color.Gray, fontSize = 12.sp)
+            }
+            IconButton(onClick = stop) { Icon(Icons.Default.Stop, "आवाज़ रोकें", tint = Teal) }
+        }
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("भाषा चुनें / Choose language", color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { stop(); language = "hi" }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (language == "hi") Teal else Color(0xFFE8EEF2), contentColor = if (language == "hi") Color.White else Navy)) { Text("हिंदी पहाड़ा") }
+                            Button(onClick = { stop(); language = "en" }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (language == "en") Teal else Color(0xFFE8EEF2), contentColor = if (language == "en") Color.White else Navy)) { Text("English Table") }
+                        }
+                    }
+                }
+            }
+            item {
+                Text(if (language == "hi") "पहाड़ा संख्या चुनें" else "Choose table number", color = Navy, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (1..10).chunked(5).forEach { rowNumbers ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            rowNumbers.forEach { number ->
+                                Button(onClick = { stop(); selectedTable = number }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (selectedTable == number) Navy else Color.White, contentColor = if (selectedTable == number) Color.White else Navy), elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)) {
+                                    Text(number.toString(), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(tableTitle, modifier = Modifier.fillMaxWidth(), color = Navy, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp, textAlign = TextAlign.Center)
+                        Text(if (language == "hi") "किसी भी पंक्ति को छूकर सुनें" else "Tap any line to hear it", modifier = Modifier.fillMaxWidth(), color = Color.Gray, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        (1..10).forEach { multiplier ->
+                            Card(modifier = Modifier.fillMaxWidth().clickable { speak(spokenLine(multiplier), langCode) }, shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E9))) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("$selectedTable × $multiplier = ${selectedTable * multiplier}", modifier = Modifier.weight(1f), color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                    TextButton(onClick = { speak(spokenLine(multiplier), langCode) }) { Icon(Icons.Default.VolumeUp, "सुनें", tint = Teal) }
+                                }
+                            }
+                        }
+                        Button(onClick = { speak((1..10).joinToString(". ") { spokenLine(it) }, langCode) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE87591))) {
+                            Icon(Icons.Default.MusicNote, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (language == "hi") "पहाड़ा गाओ 🎵" else "Sing the Table 🎵", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(onClick = stop, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Stop, null); Spacer(Modifier.width(6.dp)); Text(if (language == "hi") "आवाज़ रोकें" else "Stop voice") }
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
 private fun QuizPage(speak: (String, String) -> Unit, modifier: Modifier = Modifier) {
     val questionSets = mapOf(
