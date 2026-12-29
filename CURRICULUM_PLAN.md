@@ -69,3 +69,9 @@ Every lesson should be represented as structured content, not a long unformatted
 6. **Quality assurance:** verify every lesson's text, translation, TTS, offline assets, navigation, and progress on an Android device.
 
 A class or subject should not be marked complete merely because its navigation card exists. Completion means its planned lessons have been authored, reviewed, wired to TTS, and tested.
+
+## Current repository status
+
+- Curriculum scope and implementation sequence are documented.
+- Bilingual grade and subject data structures have been added in `Curriculum.kt`.
+- The existing lesson screens remain in place; class-wise navigation and authored lesson content are the next implementation milestones.
