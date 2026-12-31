@@ -353,6 +353,7 @@ private fun SubjectCoursePage(
                 }
             }
         } else {
+            item {
             val current = selectedLesson!!
             val currentIndex = lessons.indexOfFirst { it.id == current.id }.coerceAtLeast(0) % lessonTints.size
             Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(3.dp)) {
@@ -392,6 +393,7 @@ private fun SubjectCoursePage(
                         Text("आवाज़ रोकें", modifier = Modifier.padding(start = 6.dp))
                     }
                 }
+            }
             }
         }
     }
