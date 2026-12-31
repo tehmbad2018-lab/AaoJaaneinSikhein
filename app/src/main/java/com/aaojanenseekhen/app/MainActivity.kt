@@ -294,12 +294,10 @@ private fun SubjectCoursePage(
 ) {
     val lessons = CourseCatalog.lessonsFor(grade.id, subject.id)
     var selectedLesson by remember(grade.id, subject.id) { mutableStateOf<CourseLesson?>(null) }
+    val lessonTints = listOf(Color(0xFFE8F4FF), Color(0xFFFFF0D9), Color(0xFFE8F6EC), Color(0xFFF4EAFE), Color(0xFFFFE9EE), Color(0xFFE8F4F5), Color(0xFFFFF3DF), Color(0xFFECEFFF))
+    val lessonAccents = listOf(Color(0xFF2878B8), Color(0xFFB87516), Color(0xFF348451), Color(0xFF8051A8), Color(0xFFC34F70), Color(0xFF16818A), Color(0xFFB46A20), Color(0xFF5968B4))
 
-    LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { stop(); if (selectedLesson != null) selectedLesson = null else onBack() }) {
@@ -313,8 +311,12 @@ private fun SubjectCoursePage(
         }
         if (selectedLesson == null) {
             item {
-                Text("पाठ सूची", color = Navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("हर पाठ में हिंदी और अंग्रेजी सुनने के विकल्प दिए गए हैं।", color = Color.Gray, fontSize = 13.sp)
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF4FF))) {
+                    Column(Modifier.fillMaxWidth().padding(17.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("📚  पाठ्यपुस्तक", color = Navy, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("हर अध्याय एक रंगीन कार्ड में व्यवस्थित है। पाठ खोलकर पूरा अध्ययन करें।", color = Color(0xFF45647D), fontSize = 13.sp, lineHeight = 19.sp)
+                    }
+                }
             }
             if (lessons.isEmpty()) {
                 item {
@@ -328,55 +330,67 @@ private fun SubjectCoursePage(
                 }
             } else {
                 items(lessons) { courseLesson ->
+                    val index = lessons.indexOf(courseLesson).coerceAtLeast(0) % lessonTints.size
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selectedLesson = courseLesson },
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = lessonTints[index]),
                         elevation = CardDefaults.cardElevation(2.dp)
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(44.dp).background(Pale, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
-                                Text(courseLesson.icon, fontSize = 23.sp)
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(54.dp).background(Color.White.copy(alpha = 0.82f), RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
+                                Text(courseLesson.icon, fontSize = 27.sp)
                             }
-                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                Text(courseLesson.titleHindi, color = Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text(courseLesson.titleEnglish, color = Teal, fontSize = 12.sp)
-                                Text(courseLesson.summaryHindi, color = Color.Gray, fontSize = 11.sp)
+                            Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("अध्याय " + (lessons.indexOf(courseLesson) + 1), color = lessonAccents[index], fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(courseLesson.titleHindi, color = Navy, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(courseLesson.titleEnglish, color = lessonAccents[index], fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(courseLesson.summaryHindi, color = Color(0xFF526477), fontSize = 12.sp, lineHeight = 17.sp)
                             }
-                            Icon(Icons.Default.ChevronRight, null, tint = Teal)
+                            Icon(Icons.Default.ChevronRight, null, tint = lessonAccents[index])
                         }
                     }
                 }
             }
         } else {
             val current = selectedLesson!!
-            item {
-                Text(current.titleHindi, color = Navy, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text(current.titleEnglish, color = Teal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text(current.summaryHindi, color = Color.Gray, fontSize = 13.sp)
-            }
-            items(current.cards) { card ->
-                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(card.hindiText, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text(card.englishText, color = Teal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = { speak(card.hindiSpeech, "hi-IN") }) {
-                                Icon(Icons.Default.VolumeUp, null, modifier = Modifier.size(17.dp))
-                                Text(" हिंदी सुनें", modifier = Modifier.padding(start = 4.dp))
-                            }
-                            OutlinedButton(onClick = { speak(card.englishSpeech, "en-IN") }) {
-                                Icon(Icons.Default.VolumeUp, null, modifier = Modifier.size(17.dp))
-                                Text(" Listen", modifier = Modifier.padding(start = 4.dp))
+            val currentIndex = lessons.indexOfFirst { it.id == current.id }.coerceAtLeast(0) % lessonTints.size
+            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(3.dp)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Box(Modifier.fillMaxWidth().background(lessonTints[currentIndex], RoundedCornerShape(20.dp)).padding(17.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("अध्याय " + (currentIndex + 1) + "  •  " + current.icon, color = lessonAccents[currentIndex], fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(current.titleHindi, color = Navy, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(current.titleEnglish, color = lessonAccents[currentIndex], fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(current.summaryHindi, color = Color(0xFF526477), fontSize = 13.sp, lineHeight = 19.sp)
+                        }
+                    }
+                    Text("आइए, सीखना शुरू करें", color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    current.cards.forEachIndexed { cardIndex, card ->
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .background(if (cardIndex % 2 == 0) Color(0xFFF5F9FC) else Color(0xFFFFFAF1), RoundedCornerShape(16.dp))
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(card.hindiText, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
+                            Text(card.englishText, color = Teal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { speak(card.hindiSpeech, "hi-IN") }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp)) {
+                                    Icon(Icons.Default.VolumeUp, null, modifier = Modifier.size(17.dp))
+                                    Text(" हिंदी सुनें", modifier = Modifier.padding(start = 3.dp), fontSize = 12.sp)
+                                }
+                                OutlinedButton(onClick = { speak(card.englishSpeech, "en-IN") }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp)) {
+                                    Icon(Icons.Default.VolumeUp, null, modifier = Modifier.size(17.dp))
+                                    Text(" Listen", modifier = Modifier.padding(start = 3.dp), fontSize = 12.sp)
+                                }
                             }
                         }
                     }
-                }
-            }
-            item {
-                OutlinedButton(onClick = { stop() }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.Stop, null)
-                    Text("आवाज़ रोकें", modifier = Modifier.padding(start = 6.dp))
+                    OutlinedButton(onClick = { stop() }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Stop, null)
+                        Text("आवाज़ रोकें", modifier = Modifier.padding(start = 6.dp))
+                    }
                 }
             }
         }
