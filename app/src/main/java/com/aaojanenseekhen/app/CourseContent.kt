@@ -151,10 +151,40 @@ object CourseCatalog {
 
     private val lkgMovement = listOf(CourseLesson("lkg-move-rhythm", "संतुलन और ताल", "Balance and Rhythm", "🤸", "सुरक्षित जगह में सरल गतिविधियाँ करें।", listOf(CourseCard("एक जगह खड़े होकर हाथ फैलाएँ।", "Stand in place and stretch your arms.", "एक जगह खड़े होकर हाथ फैलाएँ।", "Stand in place and stretch your arms."), CourseCard("धीमी और तेज़ ताल पर ताली बजाएँ।", "Clap to a slow and fast beat.", "धीमी और तेज़ ताल पर ताली बजाएँ।", "Clap to a slow and fast beat."))), CourseLesson("lkg-move-health", "अच्छी आदतें", "Healthy Habits", "🧼", "स्वच्छता की आदतें सीखें।", listOf(CourseCard("दाँत रोज़ साफ करें।", "Brush your teeth every day.", "दाँत रोज़ साफ करें।", "Brush your teeth every day."), CourseCard("खेलने के बाद हाथ धोएँ।", "Wash hands after playing.", "खेलने के बाद हाथ धोएँ।", "Wash hands after playing."))))
 
+
+    private val ukgHindi = listOf(
+        CourseLesson("ukg-hi-letters","अक्षर और शब्द","Letters and Words","अ","अक्षरों से शब्द पहचानें।",listOf(CourseCard("अ से अनार","Anar","अ से, अनार","Anar"),CourseCard("क से कमल","Kamal","क से, कमल","Kamal"),CourseCard("म से मछली","Fish","म से, मछली","Fish"))),
+        CourseLesson("ukg-hi-matra","सरल मात्राएँ","Simple Matras","ा","मात्रा लगाकर शब्द पढ़ें।",listOf(CourseCard("क + ा = का","क + ा = का","क में आ की मात्रा से का बनता है।","Adding the aa sign to क makes का."),CourseCard("माला","Garland","मा-ला, माला","Maala, garland"),CourseCard("किताब","Book","कि-ताब, किताब","Kitaab, book"))),
+        CourseLesson("ukg-hi-sentences","छोटे वाक्य","Simple Sentences","📝","सरल वाक्य पढ़ें।",listOf(CourseCard("यह मेरा घर है।","This is my home.","यह मेरा घर है।","This is my home."),CourseCard("मुझे आम पसंद है।","I like mangoes.","मुझे आम पसंद है।","I like mangoes.")))
+    )
+    private val ukgEnglish = listOf(
+        CourseLesson("ukg-en-alphabet","A से Z तक","Letters A to Z","🔤","अंग्रेजी वर्णमाला पहचानें।",listOf(CourseCard("A B C D","A B C D","ए, बी, सी, डी","A, B, C, D"),CourseCard("E F G H","E F G H","ई, एफ, जी, एच","E, F, G, H"),CourseCard("I J K L","I J K L","आइ, जे, के, एल","I, J, K, L"),CourseCard("M N O P","M N O P","एम, एन, ओ, पी","M, N, O, P"),CourseCard("Q R S T","Q R S T","क्यू, आर, एस, टी","Q, R, S, T"),CourseCard("U V W X Y Z","U V W X Y Z","यू, वी, डब्ल्यू, एक्स, वाई, ज़ेड","U, V, W, X, Y, Z"))),
+        CourseLesson("ukg-en-sentences","सरल अंग्रेजी वाक्य","Simple English Sentences","📖","आसान वाक्य पढ़ें और सुनें।",listOf(CourseCard("This is a book.","This is a book.","यह एक किताब है।","This is a book."),CourseCard("I see a bird.","I see a bird.","मुझे एक चिड़िया दिखती है।","I see a bird."),CourseCard("The sun is hot.","The sun is hot.","सूरज गर्म है।","The sun is hot.")))
+    )
+    private val ukgMaths = listOf(
+        CourseLesson("ukg-math-count","१ से २० तक गिनती","Counting 1 to 20","🔢","संख्याएँ पहचानें।",listOf(CourseCard("१ — एक","1 — One","एक","One"),CourseCard("२ — दो","2 — Two","दो","Two"),CourseCard("३ — तीन","3 — Three","तीन","Three"),CourseCard("४ — चार","4 — Four","चार","Four"),CourseCard("५ — पाँच","5 — Five","पाँच","Five"),CourseCard("६ — छह","6 — Six","छह","Six"),CourseCard("७ — सात","7 — Seven","सात","Seven"),CourseCard("८ — आठ","8 — Eight","आठ","Eight"),CourseCard("९ — नौ","9 — Nine","नौ","Nine"),CourseCard("१० — दस","10 — Ten","दस","Ten"),CourseCard("११ — ग्यारह","11 — Eleven","ग्यारह","Eleven"),CourseCard("१२ — बारह","12 — Twelve","बारह","Twelve"),CourseCard("१३ — तेरह","13 — Thirteen","तेरह","Thirteen"),CourseCard("१४ — चौदह","14 — Fourteen","चौदह","Fourteen"),CourseCard("१५ — पंद्रह","15 — Fifteen","पंद्रह","Fifteen"),CourseCard("१६ — सोलह","16 — Sixteen","सोलह","Sixteen"),CourseCard("१७ — सत्रह","17 — Seventeen","सत्रह","Seventeen"),CourseCard("१८ — अठारह","18 — Eighteen","अठारह","Eighteen"),CourseCard("१९ — उन्नीस","19 — Nineteen","उन्नीस","Nineteen"),CourseCard("२० — बीस","20 — Twenty","बीस","Twenty"))),
+        CourseLesson("ukg-math-add","जोड़ और घटाव","Addition and Subtraction","➕","वस्तुओं से सरल गणना करें।",listOf(CourseCard("२ + १ = ३","2 + 1 = 3","दो में एक जोड़ने पर तीन होते हैं।","Two plus one equals three."),CourseCard("३ − १ = २","3 - 1 = 2","तीन में से एक घटाने पर दो बचते हैं।","Three minus one equals two.")))
+    )
+    private val ukgEnvironment = listOf(
+        CourseLesson("ukg-env-community","हमारा समुदाय","Our Community","🌍","आसपास की जगहें जानें।",listOf(CourseCard("अस्पताल में इलाज होता है।","People receive care at a hospital.","अस्पताल में इलाज होता है।","People receive care at a hospital."),CourseCard("डाकघर में चिट्ठियाँ भेजते हैं।","Letters are sent at a post office.","डाकघर में चिट्ठियाँ भेजते हैं।","Letters are sent at a post office."),CourseCard("बाज़ार में सामान मिलता है।","We find goods at a market.","बाज़ार में सामान मिलता है।","We find goods at a market."))),
+        CourseLesson("ukg-env-weather","मौसम और प्रकृति","Weather and Nature","☀️","मौसम और पानी बचाना सीखें।",listOf(CourseCard("आज धूप निकली है।","It is a sunny day.","आज धूप निकली है।","It is a sunny day."),CourseCard("आज बारिश हो रही है।","It is a rainy day.","आज बारिश हो रही है।","It is a rainy day."),CourseCard("पानी बचाएँ।","Save water.","पानी बचाएँ।","Save water.")))
+    )
+    private val ukgStories = listOf(
+        CourseLesson("ukg-story-team","मिलकर काम","Working Together","🤝","सहयोग पर मौलिक कहानी।",listOf(CourseCard("तीन मित्रों ने बगीचा साफ किया।","Three friends cleaned the garden.","तीन मित्रों ने बगीचा साफ किया।","Three friends cleaned the garden."),CourseCard("उन्होंने पौधों में पानी डाला।","They watered the plants.","उन्होंने पौधों में पानी डाला।","They watered the plants."),CourseCard("सबने मिलकर अच्छा काम किया।","They did a good job together.","सबने मिलकर अच्छा काम किया।","They did a good job together.")))
+    )
+    private val ukgArt = listOf(
+        CourseLesson("ukg-art-shapes","आकारों से चित्र","Pictures with Shapes","🖍️","आकारों से चित्र बनाएँ।",listOf(CourseCard("वृत्त से सूरज बनाएँ।","Make a sun using a circle.","वृत्त से सूरज बनाएँ।","Make a sun using a circle."),CourseCard("त्रिभुज से पहाड़ बनाएँ।","Make a hill using a triangle.","त्रिभुज से पहाड़ बनाएँ।","Make a hill using a triangle.")))
+    )
+    private val ukgMovement = listOf(
+        CourseLesson("ukg-move-rhythm","ताल और समन्वय","Rhythm and Coordination","🤸","सुरक्षित जगह में गतिविधियाँ करें।",listOf(CourseCard("चार कदम चलें और रुकें।","Walk four steps and stop.","चार कदम चलें और रुकें।","Walk four steps and stop."),CourseCard("ताल सुनकर ताली बजाएँ।","Listen and clap to the beat.","ताल सुनकर ताली बजाएँ।","Listen and clap to the beat."))),
+        CourseLesson("ukg-move-health","स्वास्थ्य और सुरक्षा","Health and Safety","🧼","स्वच्छता की आदतें सीखें।",listOf(CourseCard("खाँसते समय मुँह ढकें।","Cover your mouth when coughing.","खाँसते समय मुँह ढकें।","Cover your mouth when coughing."),CourseCard("साफ पानी पिएँ।","Drink clean water.","साफ पानी पिएँ।","Drink clean water.")))
+    )
+
     fun lessonsFor(gradeId: String, subjectId: String): List<CourseLesson> {
         return when (gradeId) {
             "nursery" -> when (subjectId) { "hindi" -> nurseryHindi; "english" -> nurseryEnglish; "maths" -> nurseryMaths; "environment" -> nurseryEnvironment; "stories" -> nurseryStories; "art" -> nurseryArt; "movement" -> nurseryMovement; else -> emptyList() }
             "lkg" -> when (subjectId) { "hindi" -> lkgHindi; "english" -> lkgEnglish; "maths" -> lkgMaths; "environment" -> lkgEnvironment; "stories" -> lkgStories; "art" -> lkgArt; "movement" -> lkgMovement; else -> emptyList() }
+            "ukg" -> when (subjectId) { "hindi" -> ukgHindi; "english" -> ukgEnglish; "maths" -> ukgMaths; "environment" -> ukgEnvironment; "stories" -> ukgStories; "art" -> ukgArt; "movement" -> ukgMovement; else -> emptyList() }
             else -> emptyList()
         }
     }
