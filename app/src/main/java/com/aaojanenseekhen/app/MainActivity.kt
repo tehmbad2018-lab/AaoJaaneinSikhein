@@ -370,7 +370,7 @@ private fun SubjectCoursePage(
                     current.cards.forEachIndexed { cardIndex, card ->
                         Column(
                             Modifier.fillMaxWidth()
-                                .background(if (cardIndex % 2 == 0) Color(0xFFF5F9FC) else Color(0xFFFFFAF1), RoundedCornerShape(16.dp))
+                                .background(lessonTints[(currentIndex + cardIndex + 1) % lessonTints.size], RoundedCornerShape(18.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
