@@ -76,12 +76,77 @@ object CourseCatalog {
         ))
     )
 
+
+    private val nurseryEnvironment = listOf(
+        CourseLesson("env-body", "मेरा शरीर", "My Body", "🧒", "शरीर के अंगों के नाम और उनके काम पहचानें।", listOf(
+            CourseCard("आँखें — हम देखते हैं।", "Eyes — We see.", "आँखों से हम देखते हैं।", "We see with our eyes."),
+            CourseCard("कान — हम सुनते हैं।", "Ears — We hear.", "कानों से हम सुनते हैं।", "We hear with our ears."),
+            CourseCard("हाथ — हम पकड़ते हैं।", "Hands — We hold.", "हाथों से हम चीज़ें पकड़ते हैं।", "We hold things with our hands."),
+            CourseCard("पैर — हम चलते हैं।", "Legs — We walk.", "पैरों से हम चलते हैं।", "We walk with our legs.")
+        )),
+        CourseLesson("env-school", "मेरा विद्यालय", "My School", "🏫", "विद्यालय में मिलने वाली वस्तुओं को पहचानें।", listOf(
+            CourseCard("कक्षा", "Classroom", "कक्षा", "Classroom"),
+            CourseCard("किताब", "Book", "किताब", "Book"),
+            CourseCard("बैग", "Bag", "बैग", "Bag"),
+            CourseCard("शिक्षक", "Teacher", "शिक्षक", "Teacher")
+        )),
+        CourseLesson("env-nature", "प्रकृति", "Nature", "🌳", "प्रकृति में दिखाई देने वाली चीज़ों को पहचानें।", listOf(
+            CourseCard("पेड़", "Tree", "पेड़", "Tree"),
+            CourseCard("फूल", "Flower", "फूल", "Flower"),
+            CourseCard("सूरज", "Sun", "सूरज", "Sun"),
+            CourseCard("बादल", "Cloud", "बादल", "Cloud")
+        ))
+    )
+
+    private val nurseryStories = listOf(
+        CourseLesson("story-bird", "नन्ही चिड़िया और दाना", "The Little Bird and the Grain", "🐦", "दया और बाँटने का भाव सिखाने वाली मौलिक कहानी।", listOf(
+            CourseCard("एक नन्ही चिड़िया को दाना मिला।", "A little bird found a grain.", "एक नन्ही चिड़िया को दाना मिला।", "A little bird found a grain."),
+            CourseCard("उसने दाना अपने मित्र के साथ बाँटा।", "It shared the grain with a friend.", "उसने दाना अपने मित्र के साथ बाँटा।", "It shared the grain with a friend."),
+            CourseCard("दोनों मित्र खुश हुए।", "Both friends were happy.", "दोनों मित्र खुश हुए।", "Both friends were happy.")
+        )),
+        CourseLesson("story-rhyme", "लय और तुक", "Rhythm and Rhyme", "🎵", "छोटे शब्दों को सुनें और दोहराएँ।", listOf(
+            CourseCard("आम — नाम", "Cat — Hat", "आम, नाम", "Cat, hat"),
+            CourseCard("घर — दर", "Sun — Fun", "घर, दर", "Sun, fun"),
+            CourseCard("ताल पर ताली बजाएँ।", "Clap to the beat.", "ताल पर ताली बजाएँ।", "Clap to the beat.")
+        ))
+    )
+
+    private val nurseryArt = listOf(
+        CourseLesson("art-lines", "रेखाओं से चित्र", "Drawing with Lines", "✏️", "अलग-अलग रेखाओं को पहचानें।", listOf(
+            CourseCard("खड़ी रेखा", "Vertical line", "खड़ी रेखा", "Vertical line"),
+            CourseCard("आड़ी रेखा", "Horizontal line", "आड़ी रेखा", "Horizontal line"),
+            CourseCard("लहरदार रेखा", "Wavy line", "लहरदार रेखा", "Wavy line")
+        )),
+        CourseLesson("art-colours", "रंग भरो", "Let's Colour", "🖍️", "चित्रों में अपनी पसंद के रंग भरें।", listOf(
+            CourseCard("लाल रंग", "Red colour", "लाल रंग", "Red colour"),
+            CourseCard("पीला रंग", "Yellow colour", "पीला रंग", "Yellow colour"),
+            CourseCard("नीला रंग", "Blue colour", "नीला रंग", "Blue colour")
+        ))
+    )
+
+    private val nurseryMovement = listOf(
+        CourseLesson("move-actions", "शरीर की हलचल", "Body Movements", "🤸", "खुली और सुरक्षित जगह में सरल गतिविधियाँ करें।", listOf(
+            CourseCard("धीरे चलें।", "Walk slowly.", "धीरे चलें।", "Walk slowly."),
+            CourseCard("दोनों हाथ ऊपर उठाएँ।", "Raise both hands.", "दोनों हाथ ऊपर उठाएँ।", "Raise both hands."),
+            CourseCard("ताल पर ताली बजाएँ।", "Clap to the beat.", "ताल पर ताली बजाएँ।", "Clap to the beat.")
+        )),
+        CourseLesson("move-habits", "अच्छी आदतें", "Healthy Habits", "🧼", "स्वच्छता की अच्छी आदतें सीखें।", listOf(
+            CourseCard("खाने से पहले हाथ धोएँ।", "Wash hands before eating.", "खाने से पहले हाथ धोएँ।", "Wash hands before eating."),
+            CourseCard("साफ पानी पिएँ।", "Drink clean water.", "साफ पानी पिएँ।", "Drink clean water."),
+            CourseCard("खेल के बाद आराम करें।", "Rest after play.", "खेल के बाद आराम करें।", "Rest after play.")
+        ))
+    )
+
     fun lessonsFor(gradeId: String, subjectId: String): List<CourseLesson> {
         if (gradeId != "nursery") return emptyList()
         return when (subjectId) {
             "hindi" -> nurseryHindi
             "english" -> nurseryEnglish
             "maths" -> nurseryMaths
+            "environment" -> nurseryEnvironment
+            "stories" -> nurseryStories
+            "art" -> nurseryArt
+            "movement" -> nurseryMovement
             else -> emptyList()
         }
     }
