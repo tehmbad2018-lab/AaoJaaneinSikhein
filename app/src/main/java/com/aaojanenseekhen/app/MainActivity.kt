@@ -170,6 +170,8 @@ private fun LearningApp(speak: (String, String) -> Unit, stop: () -> Unit) {
                 grade = selectedGrade!!,
                 subject = selectedSubject!!,
                 onBack = { page = "subjects"; selectedSubject = null },
+                speak = speak,
+                stop = stop,
                 modifier = Modifier.padding(pad)
             )
             page == "quiz" -> QuizPage(speak, Modifier.padding(pad))
@@ -286,42 +288,98 @@ private fun SubjectCoursePage(
     grade: GradeLevel,
     subject: SubjectDefinition,
     onBack: () -> Unit,
+    speak: (String, String) -> Unit,
+    stop: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier.fillMaxSize().padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    val lessons = CourseCatalog.lessonsFor(grade.id, subject.id)
+    var selectedLesson by remember(grade.id, subject.id) { mutableStateOf<CourseLesson?>(null) }
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "विषय सूची") }
-            Column {
-                Text(grade.titleHindi + " • " + subject.titleHindi, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text(subject.titleEnglish + " • " + grade.titleEnglish, color = Color.Gray, fontSize = 12.sp)
-            }
-        }
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(58.dp).background(Color(0xFFE8F4F5), RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
-                    Text(subject.icon, fontSize = 30.sp)
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { stop(); if (selectedLesson != null) selectedLesson = null else onBack() }) {
+                    Icon(Icons.Default.ArrowBack, "वापस")
                 }
-                Text("इस विषय का पाठ्यक्रम तैयार किया जा रहा है", color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "इस कक्षा के लिए अध्याय, सीखने के लक्ष्य, उदाहरण, गतिविधियाँ और हिंदी-अंग्रेजी सुनने की सामग्री क्रमशः जोड़ी जाएगी।",
-                    color = Color(0xFF536779),
-                    fontSize = 14.sp,
-                    lineHeight = 21.sp
-                )
-                Text("पाठ्यक्रम की दिशा", color = Teal, fontWeight = FontWeight.Bold)
-                Text(subject.approachHindi, color = Navy, fontSize = 14.sp)
-                Text(subject.approachEnglish, color = Color.Gray, fontSize = 13.sp)
-                Divider(color = Color(0xFFE7EDF1))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.VolumeUp, null, tint = Teal)
-                    Text("हर पाठ में सुनने की सुविधा रखी जाएगी।", Modifier.padding(start = 8.dp), color = Navy, fontSize = 13.sp)
+                Column {
+                    Text(grade.titleHindi + " • " + subject.titleHindi, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(subject.titleEnglish + " • " + grade.titleEnglish, color = Color.Gray, fontSize = 12.sp)
                 }
             }
         }
-        Text("पुरानी अध्ययन सामग्री अभी होम स्क्रीन पर उपलब्ध है।", color = Color.Gray, fontSize = 12.sp)
+        if (selectedLesson == null) {
+            item {
+                Text("पाठ सूची", color = Navy, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("हर पाठ में हिंदी और अंग्रेजी सुनने के विकल्प दिए गए हैं।", color = Color.Gray, fontSize = 13.sp)
+            }
+            if (lessons.isEmpty()) {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("इस कक्षा के पाठ तैयार किए जा रहे हैं", color = Navy, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("पाठों को क्रमशः मौलिक सामग्री, उदाहरण, गतिविधियों और सुनने के अभ्यास के साथ जोड़ा जाएगा।", color = Color(0xFF536779), fontSize = 14.sp, lineHeight = 21.sp)
+                            Text(subject.approachHindi, color = Teal, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            } else {
+                items(lessons) { courseLesson ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable { selectedLesson = courseLesson },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(2.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(44.dp).background(Pale, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                                Text(courseLesson.icon, fontSize = 23.sp)
+                            }
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text(courseLesson.titleHindi, color = Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(courseLesson.titleEnglish, color = Teal, fontSize = 12.sp)
+                                Text(courseLesson.summaryHindi, color = Color.Gray, fontSize = 11.sp)
+                            }
+                            Icon(Icons.Default.ChevronRight, null, tint = Teal)
+                        }
+                    }
+                }
+            }
+        } else {
+            val current = selectedLesson!!
+            item {
+                Text(current.titleHindi, color = Navy, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text(current.titleEnglish, color = Teal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(current.summaryHindi, color = Color.Gray, fontSize = 13.sp)
+            }
+            items(current.cards) { card ->
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(card.hindiText, color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text(card.englishText, color = Teal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { speak(card.hindiSpeech, "hi-IN") }) {
+                                Icon(Icons.Default.VolumeUp, null, modifier = Modifier.size(17.dp))
+                                Text(" हिंदी सुनें", modifier = Modifier.padding(start = 4.dp))
+                            }
+                            OutlinedButton(onClick = { speak(card.englishSpeech, "en-IN") }) {
+                                Icon(Icons.Default.VolumeUp, null, modifier = Modifier.size(17.dp))
+                                Text(" Listen", modifier = Modifier.padding(start = 4.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                OutlinedButton(onClick = { stop() }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Stop, null)
+                    Text("आवाज़ रोकें", modifier = Modifier.padding(start = 6.dp))
+                }
+            }
+        }
     }
 }
 
