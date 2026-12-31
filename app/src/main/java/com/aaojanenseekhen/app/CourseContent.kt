@@ -137,16 +137,24 @@ object CourseCatalog {
         ))
     )
 
+    private val lkgHindi = listOf(CourseLesson("lkg-hi-swar", "स्वर पहचानें", "Recognising Vowels", "अ", "स्वरों को शब्दों के साथ पहचानें।", listOf(CourseCard("अ से अनार", "A — Anar", "अ से, अनार", "A, Anar"), CourseCard("आ से आम", "आ — Aam", "आ से, आम", "आ, Aam"), CourseCard("इ से इमली", "इ — Imli", "इ से, इमली", "इ, Imli"))), CourseLesson("lkg-hi-words", "दो अक्षर के शब्द", "Two-letter Words", "📖", "सरल शब्द पढ़ें।", listOf(CourseCard("जल", "Water", "जल", "Water"), CourseCard("फल", "Fruit", "फल", "Fruit"), CourseCard("घर", "Home", "घर", "Home"), CourseCard("वन", "Forest", "वन", "Forest"))))
+
+    private val lkgEnglish = listOf(CourseLesson("lkg-en-letters", "A से F तक", "Letters A to F", "🔤", "अक्षरों के नाम सुनें।", listOf(CourseCard("अक्षर A", "Letter A", "अक्षर ए", "Letter A"), CourseCard("अक्षर B", "Letter B", "अक्षर बी", "Letter B"), CourseCard("अक्षर C", "Letter C", "अक्षर सी", "Letter C"), CourseCard("अक्षर D", "Letter D", "अक्षर डी", "Letter D"), CourseCard("अक्षर E", "Letter E", "अक्षर ई", "Letter E"), CourseCard("अक्षर F", "Letter F", "अक्षर एफ", "Letter F"))), CourseLesson("lkg-en-phonics", "पहली ध्वनि", "Beginning Sounds", "🔊", "शब्दों की शुरुआती ध्वनि पहचानें।", listOf(CourseCard("A — Apple", "A — Apple", "ए, ऐ — Apple", "A says /a/ in apple."), CourseCard("B — Ball", "B — Ball", "बी, ब — Ball", "B says /b/ in ball."), CourseCard("C — Cat", "C — Cat", "सी, क — Cat", "C says /k/ in cat."))))
+
+    private val lkgMaths = listOf(CourseLesson("lkg-math-count", "१ से १० तक गिनती", "Counting 1 to 10", "🔢", "संख्या और गिनती का अभ्यास करें।", listOf(CourseCard("१ — एक", "1 — One", "एक", "One"), CourseCard("२ — दो", "2 — Two", "दो", "Two"), CourseCard("३ — तीन", "3 — Three", "तीन", "Three"), CourseCard("४ — चार", "4 — Four", "चार", "Four"), CourseCard("५ — पाँच", "5 — Five", "पाँच", "Five"), CourseCard("६ — छह", "6 — Six", "छह", "Six"), CourseCard("७ — सात", "7 — Seven", "सात", "Seven"), CourseCard("८ — आठ", "8 — Eight", "आठ", "Eight"), CourseCard("९ — नौ", "9 — Nine", "नौ", "Nine"), CourseCard("१० — दस", "10 — Ten", "दस", "Ten"))), CourseLesson("lkg-math-shapes", "आकार और तुलना", "Shapes and Comparing", "🔺", "आकार और माप की तुलना करें।", listOf(CourseCard("वृत्त", "Circle", "वृत्त", "Circle"), CourseCard("वर्ग", "Square", "वर्ग", "Square"), CourseCard("अधिक", "More", "अधिक", "More"), CourseCard("कम", "Fewer", "कम", "Fewer"))))
+
+    private val lkgEnvironment = listOf(CourseLesson("lkg-env-home", "घर और परिवार", "Home and Family", "🏠", "घर और परिवार की पहचान करें।", listOf(CourseCard("परिवार", "Family", "परिवार", "Family"), CourseCard("रसोई", "Kitchen", "रसोई", "Kitchen"), CourseCard("कमरा", "Room", "कमरा", "Room"))), CourseLesson("lkg-env-living", "पौधे और जानवर", "Plants and Animals", "🌱", "जीव-जगत को पहचानें।", listOf(CourseCard("पौधे को पानी चाहिए।", "A plant needs water.", "पौधे को पानी चाहिए।", "A plant needs water."), CourseCard("गाय पालतू जानवर है।", "A cow is a domestic animal.", "गाय पालतू जानवर है।", "A cow is a domestic animal."), CourseCard("शेर जंगली जानवर है।", "A lion is a wild animal.", "शेर जंगली जानवर है।", "A lion is a wild animal."))))
+
+    private val lkgStories = listOf(CourseLesson("lkg-story-seed", "छोटा बीज", "The Little Seed", "🌱", "प्रकृति पर मौलिक कहानी।", listOf(CourseCard("एक बीज मिट्टी में था।", "A seed was in the soil.", "एक बीज मिट्टी में था।", "A seed was in the soil."), CourseCard("बारिश आई और धूप निकली।", "Rain came and the sun shone.", "बारिश आई और धूप निकली।", "Rain came and the sun shone."), CourseCard("एक छोटा पौधा उगा।", "A little plant grew.", "एक छोटा पौधा उगा।", "A little plant grew."))))
+
+    private val lkgArt = listOf(CourseLesson("lkg-art-lines", "रेखाओं से आकार", "Shapes with Lines", "✏️", "रेखाओं से सरल आकार बनाएँ।", listOf(CourseCard("तीन रेखाओं से त्रिभुज बनाएँ।", "Make a triangle with three lines.", "तीन रेखाओं से त्रिभुज बनाएँ।", "Make a triangle with three lines."), CourseCard("चार भुजाओं से वर्ग बनाएँ।", "Make a square with four sides.", "चार भुजाओं से वर्ग बनाएँ।", "Make a square with four sides."))), CourseLesson("lkg-art-colours", "रंग पहचानें", "Recognising Colours", "🎨", "चित्रों में रंग भरें।", listOf(CourseCard("लाल", "Red", "लाल", "Red"), CourseCard("पीला", "Yellow", "पीला", "Yellow"), CourseCard("नीला", "Blue", "नीला", "Blue"), CourseCard("हरा", "Green", "हरा", "Green"))))
+
+    private val lkgMovement = listOf(CourseLesson("lkg-move-rhythm", "संतुलन और ताल", "Balance and Rhythm", "🤸", "सुरक्षित जगह में सरल गतिविधियाँ करें।", listOf(CourseCard("एक जगह खड़े होकर हाथ फैलाएँ।", "Stand in place and stretch your arms.", "एक जगह खड़े होकर हाथ फैलाएँ।", "Stand in place and stretch your arms."), CourseCard("धीमी और तेज़ ताल पर ताली बजाएँ।", "Clap to a slow and fast beat.", "धीमी और तेज़ ताल पर ताली बजाएँ।", "Clap to a slow and fast beat."))), CourseLesson("lkg-move-health", "अच्छी आदतें", "Healthy Habits", "🧼", "स्वच्छता की आदतें सीखें।", listOf(CourseCard("दाँत रोज़ साफ करें।", "Brush your teeth every day.", "दाँत रोज़ साफ करें।", "Brush your teeth every day."), CourseCard("खेलने के बाद हाथ धोएँ।", "Wash hands after playing.", "खेलने के बाद हाथ धोएँ।", "Wash hands after playing."))))
+
     fun lessonsFor(gradeId: String, subjectId: String): List<CourseLesson> {
-        if (gradeId != "nursery") return emptyList()
-        return when (subjectId) {
-            "hindi" -> nurseryHindi
-            "english" -> nurseryEnglish
-            "maths" -> nurseryMaths
-            "environment" -> nurseryEnvironment
-            "stories" -> nurseryStories
-            "art" -> nurseryArt
-            "movement" -> nurseryMovement
+        return when (gradeId) {
+            "nursery" -> when (subjectId) { "hindi" -> nurseryHindi; "english" -> nurseryEnglish; "maths" -> nurseryMaths; "environment" -> nurseryEnvironment; "stories" -> nurseryStories; "art" -> nurseryArt; "movement" -> nurseryMovement; else -> emptyList() }
+            "lkg" -> when (subjectId) { "hindi" -> lkgHindi; "english" -> lkgEnglish; "maths" -> lkgMaths; "environment" -> lkgEnvironment; "stories" -> lkgStories; "art" -> lkgArt; "movement" -> lkgMovement; else -> emptyList() }
             else -> emptyList()
         }
     }
