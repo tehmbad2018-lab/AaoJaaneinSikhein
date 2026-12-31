@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universal App Builder</title>
+<style>
+:root{font-family:system-ui,"Noto Sans Devanagari",Arial,sans-serif;color:#1d2b42;background:#f2f5fa}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(115deg,#243e83,#087e9b);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:22px;margin:0}.top p{margin:4px 0 0;opacity:.85}.wrap{max-width:1450px;margin:auto;padding:18px}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e1e7f0;border-radius:15px;padding:14px;margin-bottom:16px}.bar label{font-weight:700;font-size:13px;color:#52647b}.bar select,.bar input{min-width:180px;max-width:100%;padding:10px;border:1px solid #d5deea;border-radius:9px;font:inherit}.layout{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:16px}.panel{background:#fff;border:1px solid #e1e7f0;border-radius:16px;padding:18px;box-shadow:0 7px 24px #253a5908}.panel h2{font-size:17px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:750;color:#596b80;margin-bottom:5px}input,textarea,select{width:100%;padding:10px;border:1px solid #d5deea;border-radius:9px;font:inherit;color:#203047;background:#fbfcff}textarea{min-height:75px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:9px;padding:10px 13px;background:#edf1fa;color:#263c79;font-weight:700;cursor:pointer}button.primary{background:#5146c9;color:white}button.dark{background:#243b58;color:#fff}button.warn{background:#fff0ed;color:#a43f32}.buttons{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:12px;line-height:1.55;color:#66778d}.preview{border-radius:17px;padding:20px;background:linear-gradient(135deg,#e9f6ff,#f4edff);border:1px solid #dce6f4;min-height:330px}.preview h3{font-size:26px;margin:10px 0}.preview p{line-height:1.7;white-space:pre-wrap}.tile{background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:10px 0;box-shadow:0 4px 14px #263b5909}.tile b{display:block;margin-bottom:6px}.tag{font-size:11px;background:#e5edff;color:#4057a1;padding:5px 9px;border-radius:30px;font-weight:750}.status{color:#26734d;font-size:12px;font-weight:700}.footer{margin-top:14px}.hidden{display:none!important}@media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:10px}.top{padding:15px}.grid2{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="top"><div><h1>🧩 Universal App Builder</h1><p>एक प्लेटफॉर्म · अनेक ऐप · अलग-अलग प्रोजेक्ट</p></div><span class="tag">MULTI-APP WORKSPACE</span></header>
+<main class="wrap">
+<section class="bar">
+<label for="project">ऐप प्रोजेक्ट</label><select id="project"></select>
+<button class="primary" id="newProject">＋ नया ऐप</button><button id="rename">नाम बदलें</button><button class="warn" id="delete">प्रोजेक्ट हटाएँ</button>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>⚙️ प्रोजेक्ट और स्क्रीन संपादक</h2>
+<div class="grid2"><div class="field"><label>ऐप का नाम</label><input id="appName"></div><div class="field"><label>ऐप की श्रेणी</label><select id="category"><option>शिक्षा</option><option>कार्यालय</option><option>उपयोगिता</option><option>व्यवसाय</option><option>अन्य</option></select></div></div>
+<div class="field"><label>स्क्रीन / पेज का नाम</label><input id="screenTitle"></div>
+<div class="field"><label>स्क्रीन का परिचय</label><textarea id="intro"></textarea></div>
+<div class="buttons"><button id="addBlock">＋ कंटेंट ब्लॉक</button><button id="save" class="primary">प्रोजेक्ट सेव करें</button></div>
+<div id="blocks"></div>
+<div class="buttons footer"><button id="export" class="dark">इस ऐप का JSON निर्यात</button><button id="exportAll">सभी ऐप प्रोजेक्ट निर्यात</button><button id="import">JSON आयात</button><input id="file" type="file" accept="application/json" class="hidden"></div>
+<p class="note">ड्राफ्ट इस ब्राउज़र के लोकल स्टोरेज में सेव होता है। JSON निर्यात/आयात से प्रोजेक्ट दूसरे कंप्यूटर पर ले जा सकते हैं। अभी यह सुरक्षित बहु-उपयोगकर्ता क्लाउड सेविंग नहीं है।</p>
+</section>
+<section class="panel"><h2>👁️ स्क्रीन प्रीव्यू</h2><div class="preview"><span class="tag" id="pvCategory">शिक्षा</span><h3 id="pvName">नया ऐप</h3><h2 id="pvTitle">होम स्क्रीन</h2><p id="pvIntro"></p><div id="pvBlocks"></div></div><p class="note footer">यह साझा ब्राउज़र प्रीव्यू है। Android/iOS के वास्तविक native UI और व्यवहार के लिए संबंधित ऐप का build और परीक्षण अलग से होगा।</p><div class="tile"><b>प्रोजेक्ट संरचना</b><span class="note">हर ऐप का नाम, श्रेणी, स्क्रीन और कंटेंट अलग रखा जाता है। भविष्य में इसी प्लेटफॉर्म में थीम, नेविगेशन, मीडिया, उपयोगकर्ता भूमिका, डेटा-सिंक और APK बिल्ड जोड़े जा सकेंगे।</span></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), KEY="universal-app-builder-projects-v1";
+const uid=()=> "app-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+const fresh=(name,category="अन्य")=>({id:uid(),name,category,screenTitle:"होम स्क्रीन",intro:"इस स्क्रीन का परिचय लिखें।",blocks:[{title:"पहला सेक्शन",body:"यहाँ इस ऐप की सामग्री लिखें।"}]});
+let projects=[] , current="";
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function active(){return projects.find(p=>p.id===current)||projects[0]}
+function persist(){localStorage.setItem(KEY,JSON.stringify(projects))}
+function refreshSelect(){ $("project").innerHTML=projects.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");$("project").value=current}
+function preview(){let p=active();if(!p)return;$("pvCategory").textContent=p.category;$("pvName").textContent=p.name;$("pvTitle").textContent=p.screenTitle;$("pvIntro").textContent=p.intro;$("pvBlocks").innerHTML=p.blocks.map(b=>'<div class="tile"><b>'+esc(b.title)+'</b><span>'+esc(b.body)+'</span></div>').join("")}
+function render(){let p=active();if(!p)return;refreshSelect();$("appName").value=p.name;$("category").value=p.category;$("screenTitle").value=p.screenTitle;$("intro").value=p.intro;$("blocks").innerHTML=p.blocks.map((b,i)=>'<div class="tile"><div class="field"><label>ब्लॉक शीर्षक '+(i+1)+'</label><input data-i="'+i+'" data-k="title" value="'+esc(b.title)+'"></div><div class="field"><label>ब्लॉक सामग्री</label><textarea data-i="'+i+'" data-k="body">'+esc(b.body)+'</textarea></div><button class="warn" data-remove="'+i+'">ब्लॉक हटाएँ</button></div>').join("");preview()}
+function update(){let p=active();p.name=$("appName").value;p.category=$("category").value;p.screenTitle=$("screenTitle").value;p.intro=$("intro").value;preview();refreshSelect()}
+["appName","category","screenTitle","intro"].forEach(id=>$(id).addEventListener("input",update));
+$("blocks").addEventListener("input",e=>{let i=e.target.dataset.i,k=e.target.dataset.k;if(i!==undefined&&k){active().blocks[+i][k]=e.target.value;preview()}});
+$("blocks").addEventListener("click",e=>{if(e.target.dataset.remove!==undefined){active().blocks.splice(+e.target.dataset.remove,1);render()}});
+$("project").onchange=()=>{current=$("project").value;render()};
+$("newProject").onclick=()=>{let name=prompt("नए ऐप का नाम लिखें:");if(!name||!name.trim())return;let p=fresh(name.trim());projects.push(p);current=p.id;persist();render()};
+$("rename").onclick=()=>{let n=prompt("ऐप का नया नाम:",active().name);if(n&&n.trim()){active().name=n.trim();persist();render()}};
+$("delete").onclick=()=>{if(projects.length<2){alert("कम-से-कम एक प्रोजेक्ट रहना आवश्यक है।");return}if(confirm("क्या इस ब्राउज़र से यह प्रोजेक्ट हटाना है?")){projects=projects.filter(p=>p.id!==current);current=projects[0].id;persist();render()}};
+$("addBlock").onclick=()=>{active().blocks.push({title:"नया सेक्शन",body:"यहाँ सामग्री लिखें।"});render()};
+$("save").onclick=()=>{update();persist();$("project").value=current;alert("यह ऐप प्रोजेक्ट इसी ब्राउज़र में सेव हो गया।")};
+function download(obj,name){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$("export").onclick=()=>download({format:"universal-app-builder",version:1,project:active()},"app-project-"+active().id+".json");
+$("exportAll").onclick=()=>download({format:"universal-app-builder",version:1,projects},"all-app-projects.json");
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async()=>{let f=$("file").files[0];if(!f)return;try{let d=JSON.parse(await f.text());let incoming=d.project?[d.project]:(Array.isArray(d.projects)?d.projects:[]);if(!incoming.length)throw Error("यह इस बिल्डर का JSON नहीं है");incoming.forEach(p=>{if(!p.id)p.id=uid();if(!Array.isArray(p.blocks))p.blocks=[];projects=projects.filter(x=>x.id!==p.id);projects.push(p)});current=incoming[0].id;persist();render();alert("प्रोजेक्ट आयात हो गया।")}catch(e){alert("JSON आयात नहीं हुआ: "+e.message)}$("file").value=""};
+try{let d=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(d)&&d.length)projects=d}catch(e){}
+if(!projects.length){let p=fresh("आओ जानें सीखें","शिक्षा");p.screenTitle="पाठ और अध्ययन";p.intro="कक्षा, विषय और पाठ चुनकर सीखना शुरू करें।";p.blocks=[{title:"पाठ्यक्रम",body:"नर्सरी से कक्षा 5 तक का अध्ययन।"},{title:"सुनकर सीखें",body:"हर पाठ में सुनने की सुविधा।"}];projects=[p,fresh("नया ऐप प्रोजेक्ट","अन्य")]}
+current=projects[0].id;persist();render();
+</script></body></html>
