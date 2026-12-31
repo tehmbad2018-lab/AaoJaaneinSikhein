@@ -258,12 +258,105 @@ object CourseCatalog {
         ))
     )
 
+
+    private val class2Hindi = listOf(
+        CourseLesson("c2-hi-reading", "पठन और समझ", "Reading and Understanding", "📖", "छोटे अनुच्छेद पढ़कर अर्थ समझें।", listOf(
+            CourseCard("मोहन रोज़ सुबह पौधों को पानी देता है।", "Mohan waters the plants every morning.", "मोहन रोज़ सुबह पौधों को पानी देता है।", "Mohan waters the plants every morning."),
+            CourseCard("पौधों को बढ़ने के लिए धूप और पानी चाहिए।", "Plants need sunlight and water to grow.", "पौधों को बढ़ने के लिए धूप और पानी चाहिए।", "Plants need sunlight and water to grow."),
+            CourseCard("हमें पेड़ों की देखभाल करनी चाहिए।", "We should take care of trees.", "हमें पेड़ों की देखभाल करनी चाहिए।", "We should take care of trees.")
+        )),
+        CourseLesson("c2-hi-matra", "मात्राएँ और शब्द-रचना", "Matras and Word Building", "ा", "मात्राओं से नए शब्द बनाना सीखें।", listOf(
+            CourseCard("कि — किताब", "Ki — Kitaab (book)", "कि से किताब का पहला अक्षर बनता है।", "Ki is the first sound in kitaab."),
+            CourseCard("कु — कुर्सी", "Ku — Kursi (chair)", "कु से कुर्सी शब्द शुरू होता है।", "Ku begins the word kursi."),
+            CourseCard("गु — गुलाब", "Gu — Gulaab (rose)", "गु से गुलाब शब्द शुरू होता है।", "Gu begins the word gulaab.")
+        )),
+        CourseLesson("c2-hi-sentence", "वाक्य और विराम-चिह्न", "Sentences and Punctuation", "✍️", "वाक्य के अंत में सही विराम-चिह्न लगाएँ।", listOf(
+            CourseCard("राम खेल रहा है।", "Ram is playing.", "राम खेल रहा है।", "Ram is playing."),
+            CourseCard("तुम कहाँ जा रहे हो?", "Where are you going?", "तुम कहाँ जा रहे हो?", "Where are you going?"),
+            CourseCard("वाह! कितना सुंदर फूल है!", "Wow! What a beautiful flower!", "वाह! कितना सुंदर फूल है!", "Wow! What a beautiful flower!")
+        ))
+    )
+    private val class2English = listOf(
+        CourseLesson("c2-en-phonics", "शब्द और ध्वनि", "Words and Sounds", "🔤", "शब्दों की शुरुआती और अंतिम ध्वनियाँ सुनें।", listOf(
+            CourseCard("Ship — शिप", "Ship", "Ship", "Ship"),
+            CourseCard("Fish — फिश", "Fish", "Fish", "Fish"),
+            CourseCard("Chair — चेयर", "Chair", "Chair", "Chair")
+        )),
+        CourseLesson("c2-en-vocabulary", "विपरीत अर्थ वाले शब्द", "Opposite Words", "↔️", "विपरीत अर्थ वाले सामान्य शब्द सीखें।", listOf(
+            CourseCard("Big — Small", "Big — Small", "Big means बड़ा; small means छोटा.", "Big means large; small means little."),
+            CourseCard("Hot — Cold", "Hot — Cold", "Hot का अर्थ गर्म और cold का अर्थ ठंडा है।", "Hot means warm; cold means not warm."),
+            CourseCard("Day — Night", "Day — Night", "Day दिन है और night रात है।", "Day is daytime and night is nighttime.")
+        )),
+        CourseLesson("c2-en-sentences", "वाक्य पढ़ें और लिखें", "Read and Write Sentences", "📝", "छोटे वाक्यों का अभ्यास करें।", listOf(
+            CourseCard("I go to school.", "I go to school.", "मैं विद्यालय जाता हूँ।", "I go to school."),
+            CourseCard("She has a red ball.", "She has a red ball.", "उसके पास लाल गेंद है।", "She has a red ball."),
+            CourseCard("We help our friends.", "We help our friends.", "हम अपने मित्रों की मदद करते हैं।", "We help our friends.")
+        ))
+    )
+    private val class2Maths = listOf(
+        CourseLesson("c2-math-numbers", "संख्या और स्थानीय मान", "Numbers and Place Value", "🔢", "सैकड़ा, दहाई और इकाई समझें।", listOf(
+            CourseCard("१०० = १ सैकड़ा", "100 = 1 hundred", "एक सौ में एक सैकड़ा होता है।", "One hundred is one group of a hundred."),
+            CourseCard("१४२ = १ सैकड़ा, ४ दहाई, २ इकाई", "142 = 1 hundred, 4 tens, 2 ones", "एक सौ बयालीस में एक सैकड़ा, चार दहाई और दो इकाई हैं।", "One hundred forty-two has one hundred, four tens and two ones."),
+            CourseCard("१००, ११०, १२०, १३०", "100, 110, 120, 130", "हर बार दस बढ़ रहा है।", "The number increases by ten each time.")
+        )),
+        CourseLesson("c2-math-operations", "जोड़ और घटाव का अभ्यास", "Practising Addition and Subtraction", "➕", "दो अंकों की संख्याओं पर अभ्यास करें।", listOf(
+            CourseCard("२३ + १४ = ३७", "23 + 14 = 37", "तेईस और चौदह का योग सैंतीस है।", "Twenty-three plus fourteen equals thirty-seven."),
+            CourseCard("४८ − १६ = ३२", "48 - 16 = 32", "अड़तालीस में से सोलह घटाने पर बत्तीस बचते हैं।", "Forty-eight minus sixteen equals thirty-two."),
+            CourseCard("५ का पहाड़ा: ५, १०, १५, २०", "5 times table: 5, 10, 15, 20", "पाँच एकम पाँच, पाँच दूनी दस, पाँच तिया पंद्रह, पाँच चौके बीस।", "Five times one is five, five times two is ten, five times three is fifteen, five times four is twenty.")
+        )),
+        CourseLesson("c2-math-measure", "मापन और समय", "Measurement and Time", "📏", "लंबाई, समय और दैनिक मापन पहचानें।", listOf(
+            CourseCard("लंबाई सेंटीमीटर और मीटर में मापते हैं।", "Length is measured in centimetres and metres.", "लंबाई सेंटीमीटर और मीटर में मापते हैं।", "Length is measured in centimetres and metres."),
+            CourseCard("एक घंटे में ६० मिनट होते हैं।", "One hour has 60 minutes.", "एक घंटे में साठ मिनट होते हैं।", "One hour has sixty minutes."),
+            CourseCard("सप्ताह में सात दिन होते हैं।", "There are seven days in a week.", "सप्ताह में सात दिन होते हैं।", "There are seven days in a week.")
+        ))
+    )
+    private val class2Evs = listOf(
+        CourseLesson("c2-evs-neighbourhood", "हमारा पड़ोस", "Our Neighbourhood", "🏘️", "पड़ोस की जगहों और सेवाओं को जानें।", listOf(
+            CourseCard("डाकघर में पत्र और पार्सल भेजे जाते हैं।", "Letters and parcels are sent at a post office.", "डाकघर में पत्र और पार्सल भेजे जाते हैं।", "Letters and parcels are sent at a post office."),
+            CourseCard("अस्पताल में स्वास्थ्य सेवाएँ मिलती हैं।", "Health services are available at a hospital.", "अस्पताल में स्वास्थ्य सेवाएँ मिलती हैं।", "Health services are available at a hospital."),
+            CourseCard("सार्वजनिक स्थान साफ रखना सबकी ज़िम्मेदारी है।", "Keeping public places clean is everyone's responsibility.", "सार्वजनिक स्थान साफ रखना सबकी ज़िम्मेदारी है।", "Keeping public places clean is everyone's responsibility.")
+        )),
+        CourseLesson("c2-evs-water-air", "हवा और पानी", "Air and Water", "💧", "हवा और पानी का महत्व समझें।", listOf(
+            CourseCard("हवा हमारे आसपास होती है।", "Air is all around us.", "हवा हमारे आसपास होती है।", "Air is all around us."),
+            CourseCard("सभी जीवों को पानी की आवश्यकता होती है।", "All living things need water.", "सभी जीवों को पानी की आवश्यकता होती है।", "All living things need water."),
+            CourseCard("नल खुला न छोड़ें।", "Do not leave the tap running.", "नल खुला न छोड़ें।", "Do not leave the tap running.")
+        )),
+        CourseLesson("c2-evs-food-safety", "भोजन और सुरक्षा", "Food and Safety", "🥗", "भोजन, स्वच्छता और सुरक्षित आदतें सीखें।", listOf(
+            CourseCard("भोजन खाने से पहले हाथ धोएँ।", "Wash your hands before eating.", "भोजन खाने से पहले हाथ धोएँ।", "Wash your hands before eating."),
+            CourseCard("फल और सब्ज़ियाँ धोकर खाएँ।", "Wash fruits and vegetables before eating.", "फल और सब्ज़ियाँ धोकर खाएँ।", "Wash fruits and vegetables before eating."),
+            CourseCard("सड़क पार करते समय बड़े व्यक्ति की सहायता लें।", "Ask an adult for help when crossing the road.", "सड़क पार करते समय बड़े व्यक्ति की सहायता लें।", "Ask an adult for help when crossing the road.")
+        ))
+    )
+    private val class2Art = listOf(
+        CourseLesson("c2-art-observe", "देखकर चित्र बनाना", "Drawing from Observation", "🎨", "आसपास की वस्तुओं को देखकर चित्र बनाएँ।", listOf(
+            CourseCard("एक फल को ध्यान से देखकर उसका चित्र बनाएँ।", "Look carefully at a fruit and draw it.", "एक फल को ध्यान से देखकर उसका चित्र बनाएँ।", "Look carefully at a fruit and draw it."),
+            CourseCard("चित्र में पास और दूर की वस्तुएँ दिखाएँ।", "Show near and far objects in a picture.", "चित्र में पास और दूर की वस्तुएँ दिखाएँ।", "Show near and far objects in a picture.")
+        )),
+        CourseLesson("c2-art-craft", "कागज़ और पैटर्न", "Paper and Patterns", "✂️", "कागज़ से सुरक्षित सरल कला गतिविधियाँ करें।", listOf(
+            CourseCard("कागज़ पर रंगों का क्रम बनाएँ।", "Create a colour sequence on paper.", "कागज़ पर रंगों का क्रम बनाएँ।", "Create a colour sequence on paper."),
+            CourseCard("कागज़ मोड़कर सरल आकृति बनाएँ।", "Fold paper to make a simple shape.", "कागज़ मोड़कर सरल आकृति बनाएँ।", "Fold paper to make a simple shape.")
+        ))
+    )
+    private val class2Pe = listOf(
+        CourseLesson("c2-pe-coordination", "समन्वय और टीम खेल", "Coordination and Team Games", "⚽", "सहयोग से खेलना सीखें।", listOf(
+            CourseCard("खेल में अपनी बारी का इंतज़ार करें।", "Wait for your turn in a game.", "खेल में अपनी बारी का इंतज़ार करें।", "Wait for your turn in a game."),
+            CourseCard("टीम के साथियों का उत्साह बढ़ाएँ।", "Encourage your teammates.", "टीम के साथियों का उत्साह बढ़ाएँ।", "Encourage your teammates."),
+            CourseCard("जीत और हार दोनों में अच्छा व्यवहार रखें।", "Show good sportsmanship in winning and losing.", "जीत और हार दोनों में अच्छा व्यवहार रखें।", "Show good sportsmanship in winning and losing.")
+        )),
+        CourseLesson("c2-pe-health", "स्वास्थ्य और शरीर की देखभाल", "Health and Body Care", "🧼", "स्वच्छता, आराम और सुरक्षित गतिविधियों को समझें।", listOf(
+            CourseCard("रोज़ स्वच्छता का ध्यान रखें।", "Take care of personal hygiene every day.", "रोज़ स्वच्छता का ध्यान रखें।", "Take care of personal hygiene every day."),
+            CourseCard("पर्याप्त नींद और आराम ज़रूरी है।", "Enough sleep and rest are important.", "पर्याप्त नींद और आराम ज़रूरी है।", "Enough sleep and rest are important."),
+            CourseCard("खेलते समय सुरक्षित नियम मानें।", "Follow safety rules while playing.", "खेलते समय सुरक्षित नियम मानें।", "Follow safety rules while playing.")
+        ))
+    )
+
     fun lessonsFor(gradeId: String, subjectId: String): List<CourseLesson> {
         return when (gradeId) {
             "nursery" -> when (subjectId) { "hindi" -> nurseryHindi; "english" -> nurseryEnglish; "maths" -> nurseryMaths; "environment" -> nurseryEnvironment; "stories" -> nurseryStories; "art" -> nurseryArt; "movement" -> nurseryMovement; else -> emptyList() }
             "lkg" -> when (subjectId) { "hindi" -> lkgHindi; "english" -> lkgEnglish; "maths" -> lkgMaths; "environment" -> lkgEnvironment; "stories" -> lkgStories; "art" -> lkgArt; "movement" -> lkgMovement; else -> emptyList() }
             "ukg" -> when (subjectId) { "hindi" -> ukgHindi; "english" -> ukgEnglish; "maths" -> ukgMaths; "environment" -> ukgEnvironment; "stories" -> ukgStories; "art" -> ukgArt; "movement" -> ukgMovement; else -> emptyList() }
             "class1" -> when (subjectId) { "hindi" -> class1Hindi; "english" -> class1English; "maths" -> class1Maths; "evs" -> class1Evs; "art" -> class1Art; "pe" -> class1Pe; else -> emptyList() }
+            "class2" -> when (subjectId) { "hindi" -> class2Hindi; "english" -> class2English; "maths" -> class2Maths; "evs" -> class2Evs; "art" -> class2Art; "pe" -> class2Pe; else -> emptyList() }
             else -> emptyList()
         }
     }
