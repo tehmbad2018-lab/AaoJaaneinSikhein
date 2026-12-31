@@ -180,11 +180,90 @@ object CourseCatalog {
         CourseLesson("ukg-move-health","स्वास्थ्य और सुरक्षा","Health and Safety","🧼","स्वच्छता की आदतें सीखें।",listOf(CourseCard("खाँसते समय मुँह ढकें।","Cover your mouth when coughing.","खाँसते समय मुँह ढकें।","Cover your mouth when coughing."),CourseCard("साफ पानी पिएँ।","Drink clean water.","साफ पानी पिएँ।","Drink clean water.")))
     )
 
+
+    private val class1Hindi = listOf(
+        CourseLesson("c1-hi-letters", "स्वर और व्यंजन", "Vowels and Consonants", "अ", "अक्षरों को शब्दों के साथ पहचानें।", listOf(
+            CourseCard("अ से अनार", "A for Anar", "अ से, अनार", "A for Anar"),
+            CourseCard("आ से आम", "Aa for Aam", "आ से, आम", "Aa for Aam"),
+            CourseCard("क से कमल", "Ka for Kamal", "क से, कमल", "Ka for Kamal"),
+            CourseCard("म से मछली", "Ma for Machhli", "म से, मछली", "Ma for Machhli")
+        )),
+        CourseLesson("c1-hi-matra", "मात्राओं से शब्द", "Words with Matras", "ा", "मात्रा लगाकर शब्द पढ़ें।", listOf(
+            CourseCard("क + ा = का", "क + ा = का", "क में आ की मात्रा लगाने से का बनता है।", "Adding the aa sign to क makes का."),
+            CourseCard("मा-ला — माला", "माला — Garland", "मा, ला — माला", "Maala, a garland."),
+            CourseCard("कि-ता-ब — किताब", "किताब — Book", "कि, ता, ब — किताब", "Kitaab, a book.")
+        )),
+        CourseLesson("c1-hi-sentences", "सरल वाक्य", "Simple Sentences", "📖", "छोटे वाक्य पढ़ें और सुनें।", listOf(
+            CourseCard("यह मेरा घर है।", "This is my home.", "यह मेरा घर है।", "This is my home."),
+            CourseCard("रीना पौधे को पानी देती है।", "Reena waters the plant.", "रीना पौधे को पानी देती है।", "Reena waters the plant.")
+        ))
+    )
+    private val class1English = listOf(
+        CourseLesson("c1-en-phonics", "अक्षर और ध्वनियाँ", "Letters and Sounds", "🔤", "अक्षर और शुरुआती शब्द पहचानें।", listOf(
+            CourseCard("A — Apple", "A — Apple", "A, Apple", "A, Apple"),
+            CourseCard("B — Ball", "B — Ball", "B, Ball", "B, Ball"),
+            CourseCard("C — Cat", "C — Cat", "C, Cat", "C, Cat"),
+            CourseCard("D — Dog", "D — Dog", "D, Dog", "D, Dog")
+        )),
+        CourseLesson("c1-en-sentences", "छोटे अंग्रेजी वाक्य", "Short English Sentences", "💬", "सरल अंग्रेजी वाक्य सुनें और बोलें।", listOf(
+            CourseCard("I am a child.", "I am a child.", "मैं एक बच्चा हूँ।", "I am a child."),
+            CourseCard("This is my bag.", "This is my bag.", "यह मेरा बैग है।", "This is my bag."),
+            CourseCard("The sun is bright.", "The sun is bright.", "सूरज चमकदार है।", "The sun is bright.")
+        ))
+    )
+    private val class1Maths = listOf(
+        CourseLesson("c1-math-numbers", "संख्या और दहाई-इकाई", "Numbers, Tens and Ones", "🔢", "संख्या क्रम और स्थानीय मान समझें।", listOf(
+            CourseCard("१, २, ३, ४, ५", "1, 2, 3, 4, 5", "एक, दो, तीन, चार, पाँच", "One, two, three, four, five"),
+            CourseCard("१० = १ दहाई", "10 = 1 ten", "दस में एक दहाई होती है।", "Ten is one group of ten."),
+            CourseCard("२३ = २ दहाई और ३ इकाई", "23 = 2 tens and 3 ones", "तेईस में दो दहाई और तीन इकाई हैं।", "Twenty-three has two tens and three ones.")
+        )),
+        CourseLesson("c1-math-operations", "जोड़ और घटाव", "Addition and Subtraction", "➕", "सरल गणना करें।", listOf(
+            CourseCard("३ + २ = ५", "3 + 2 = 5", "तीन में दो जोड़ने पर पाँच होते हैं।", "Three plus two equals five."),
+            CourseCard("७ − ३ = ४", "7 - 3 = 4", "सात में से तीन घटाने पर चार बचते हैं।", "Seven minus three equals four.")
+        )),
+        CourseLesson("c1-math-shapes", "आकार और पैटर्न", "Shapes and Patterns", "🔺", "आकारों और क्रम को पहचानें।", listOf(
+            CourseCard("वृत्त", "Circle", "वृत्त", "Circle"),
+            CourseCard("वर्ग", "Square", "वर्ग", "Square"),
+            CourseCard("लाल, नीला, लाल, नीला", "Red, blue, red, blue", "यह दोहराता रंग पैटर्न है।", "This is a repeating colour pattern.")
+        ))
+    )
+    private val class1Evs = listOf(
+        CourseLesson("c1-evs-family", "परिवार और विद्यालय", "Family and School", "🏫", "परिवार और विद्यालय में सहयोग समझें।", listOf(
+            CourseCard("परिवार के लोग एक-दूसरे की मदद करते हैं।", "Family members help one another.", "परिवार के लोग एक-दूसरे की मदद करते हैं।", "Family members help one another."),
+            CourseCard("विद्यालय में हम मिलकर सीखते हैं।", "We learn together at school.", "विद्यालय में हम मिलकर सीखते हैं।", "We learn together at school.")
+        )),
+        CourseLesson("c1-evs-nature", "पौधे और जानवर", "Plants and Animals", "🌱", "जीवों की ज़रूरतें पहचानें।", listOf(
+            CourseCard("पौधों को पानी, हवा और धूप चाहिए।", "Plants need water, air and sunlight.", "पौधों को पानी, हवा और धूप चाहिए।", "Plants need water, air and sunlight."),
+            CourseCard("जानवरों को भोजन और पानी चाहिए।", "Animals need food and water.", "जानवरों को भोजन और पानी चाहिए।", "Animals need food and water.")
+        )),
+        CourseLesson("c1-evs-health", "भोजन, पानी और स्वच्छता", "Food, Water and Cleanliness", "💧", "स्वस्थ रहने की आदतें सीखें।", listOf(
+            CourseCard("पौष्टिक भोजन खाएँ।", "Eat nutritious food.", "पौष्टिक भोजन खाएँ।", "Eat nutritious food."),
+            CourseCard("खाने से पहले हाथ धोएँ।", "Wash hands before eating.", "खाने से पहले हाथ धोएँ।", "Wash hands before eating.")
+        ))
+    )
+    private val class1Art = listOf(
+        CourseLesson("c1-art-drawing", "रेखा, आकार और चित्र", "Lines, Shapes and Pictures", "🎨", "रेखाओं और आकारों से चित्र बनाएँ।", listOf(
+            CourseCard("सीधी और टेढ़ी रेखाएँ बनाएँ।", "Draw straight and curved lines.", "सीधी और टेढ़ी रेखाएँ बनाएँ।", "Draw straight and curved lines."),
+            CourseCard("त्रिभुज और वर्ग से चित्र बनाएँ।", "Make a picture with a triangle and square.", "त्रिभुज और वर्ग से चित्र बनाएँ।", "Make a picture with a triangle and square.")
+        ))
+    )
+    private val class1Pe = listOf(
+        CourseLesson("c1-pe-movement", "गति और संतुलन", "Movement and Balance", "🏃", "सुरक्षित जगह में गतिविधियाँ करें।", listOf(
+            CourseCard("धीरे चलें और संकेत पर रुकें।", "Walk slowly and stop at a signal.", "धीरे चलें और संकेत पर रुकें।", "Walk slowly and stop at a signal."),
+            CourseCard("साथियों के साथ बारी-बारी खेलें।", "Take turns while playing with others.", "साथियों के साथ बारी-बारी खेलें।", "Take turns while playing with others.")
+        )),
+        CourseLesson("c1-pe-health", "स्वास्थ्य और खेल भावना", "Well-being and Fair Play", "🤝", "सहयोग और सुरक्षित खेल सीखें।", listOf(
+            CourseCard("खेल में नियमों का पालन करें।", "Follow the rules of a game.", "खेल में नियमों का पालन करें।", "Follow the rules of a game."),
+            CourseCard("खेल के बाद पानी पिएँ और आराम करें।", "Drink water and rest after playing.", "खेल के बाद पानी पिएँ और आराम करें।", "Drink water and rest after playing.")
+        ))
+    )
+
     fun lessonsFor(gradeId: String, subjectId: String): List<CourseLesson> {
         return when (gradeId) {
             "nursery" -> when (subjectId) { "hindi" -> nurseryHindi; "english" -> nurseryEnglish; "maths" -> nurseryMaths; "environment" -> nurseryEnvironment; "stories" -> nurseryStories; "art" -> nurseryArt; "movement" -> nurseryMovement; else -> emptyList() }
             "lkg" -> when (subjectId) { "hindi" -> lkgHindi; "english" -> lkgEnglish; "maths" -> lkgMaths; "environment" -> lkgEnvironment; "stories" -> lkgStories; "art" -> lkgArt; "movement" -> lkgMovement; else -> emptyList() }
             "ukg" -> when (subjectId) { "hindi" -> ukgHindi; "english" -> ukgEnglish; "maths" -> ukgMaths; "environment" -> ukgEnvironment; "stories" -> ukgStories; "art" -> ukgArt; "movement" -> ukgMovement; else -> emptyList() }
+            "class1" -> when (subjectId) { "hindi" -> class1Hindi; "english" -> class1English; "maths" -> class1Maths; "evs" -> class1Evs; "art" -> class1Art; "pe" -> class1Pe; else -> emptyList() }
             else -> emptyList()
         }
     }
