@@ -127,12 +127,14 @@ class AppStructureController extends Controller
             'theme' => ['required', Rule::in(['ocean', 'sunset', 'forest', 'royal'])],
             'navigation_style' => ['required', Rule::in(['bottom', 'side', 'none'])],
             'screens' => ['required', 'array', 'min:1', 'max:40'],
+            'screens.*.client_key' => ['required', 'string', 'max:100'],
             'screens.*.server_id' => ['nullable', 'integer', 'min:1'],
             'screens.*.title' => ['required', 'string', 'max:160'],
             'screens.*.intro' => ['nullable', 'string', 'max:10000'],
             'screens.*.position' => ['required', 'integer', 'min:0'],
             'screens.*.is_home' => ['sometimes', 'boolean'],
             'screens.*.blocks' => ['sometimes', 'array', 'max:100'],
+            'screens.*.blocks.*.client_key' => ['required', 'string', 'max:100'],
             'screens.*.blocks.*.server_id' => ['nullable', 'integer', 'min:1'],
             'screens.*.blocks.*.title' => ['required', 'string', 'max:160'],
             'screens.*.blocks.*.type' => ['required', Rule::in(['text', 'lesson', 'list', 'callout', 'quiz', 'form', 'table'])],
@@ -150,11 +152,13 @@ class AppStructureController extends Controller
             ]);
 
             $homeId = null;
+            $syncMap = ['screens' => [], 'blocks' => []];
             foreach ($data['screens'] as $screenData) {
                 $blocks = $screenData['blocks'] ?? [];
                 unset($screenData['blocks']);
                 $serverId = $screenData['server_id'] ?? null;
-                unset($screenData['server_id']);
+                $clientKey = $screenData['client_key'];
+                unset($screenData['server_id'], $screenData['client_key']);
 
                 if ($serverId) {
                     $screen = $app->screens()->whereKey($serverId)->firstOrFail();
@@ -163,10 +167,12 @@ class AppStructureController extends Controller
                     $screen = $app->screens()->create($screenData);
                 }
                 if (!empty($screenData['is_home'])) $homeId = $screen->id;
+                $syncMap['screens'][$clientKey] = $screen->id;
 
                 foreach ($blocks as $blockData) {
                     $blockServerId = $blockData['server_id'] ?? null;
-                    unset($blockData['server_id']);
+                    $blockClientKey = $blockData['client_key'];
+                    unset($blockData['server_id'], $blockData['client_key']);
                     if ($blockServerId) {
                         $block = AppContentBlock::whereKey($blockServerId)
                             ->whereHas('screen', fn ($q) => $q->where('app_project_id', $app->id))
@@ -177,8 +183,9 @@ class AppStructureController extends Controller
                         }
                         $block->update(['app_screen_id' => $screen->id] + $blockData);
                     } else {
-                        $screen->blocks()->create($blockData);
+                        $block = $screen->blocks()->create($blockData);
                     }
+                    $syncMap['blocks'][$blockClientKey] = $block->id;
                 }
             }
 
@@ -200,10 +207,10 @@ class AppStructureController extends Controller
                 ],
             ]);
 
-            return $app->fresh()->load('screens.blocks');
+            return ['project' => $app->fresh()->load('screens.blocks'), 'sync_map' => $syncMap];
         });
 
-        return response()->json(['data' => $result, 'message' => 'Structure synced; omitted records were retained.']);
+        return response()->json(['data' => $result['project'], 'sync_map' => $result['sync_map'], 'message' => 'Structure synced; omitted records were retained.']);
     }
 
     private function audit(Request $request, AppProject $app, string $action, string $type, int $id): void
