@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppAuditLog;
 use App\Models\AppProject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +81,21 @@ class AppProjectController extends Controller
                     $screen->blocks()->create($blockData);
                 }
             }
+
+            AppAuditLog::create([
+                'app_project_id' => $project->id,
+                'actor_id' => $request->user()->id,
+                'action' => 'created',
+                'entity_type' => 'app_project',
+                'entity_id' => $project->id,
+                'metadata' => [
+                    'screen_count' => count($data['screens']),
+                    'block_count' => collect($data['screens'])->sum(
+                        fn (array $screen) => count($screen['blocks'] ?? [])
+                    ),
+                    'source' => 'builder_atomic_publish',
+                ],
+            ]);
 
             return $project->load('screens.blocks');
         });
