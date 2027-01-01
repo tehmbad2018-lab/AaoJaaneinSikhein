@@ -1,0 +1,43 @@
+name: Universal Builder Backend PHP Lint
+
+on:
+  push:
+    branches:
+      - native-compose-rebuild
+    paths:
+      - "backend/laravel/**/*.php"
+      - ".github/workflows/backend-php-lint.yml"
+  pull_request:
+    branches:
+      - native-compose-rebuild
+    paths:
+      - "backend/laravel/**/*.php"
+      - ".github/workflows/backend-php-lint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    name: Check PHP syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: Lint backend PHP files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find backend/laravel -type f -name '*.php' -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No PHP files found"
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            php -l "$file"
+          done
