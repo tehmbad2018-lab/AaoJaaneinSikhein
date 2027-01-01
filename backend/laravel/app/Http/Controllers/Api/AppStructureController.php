@@ -156,6 +156,8 @@ class AppStructureController extends Controller
         ]);
 
         $result = DB::transaction(function () use ($request, $app, $data) {
+            // Serialize syncs for the same app to avoid overlapping structure writes.
+            $app = AppProject::query()->whereKey($app->id)->lockForUpdate()->firstOrFail();
             $app->update([
                 'name' => $data['name'],
                 'category' => $data['category'] ?? 'other',
