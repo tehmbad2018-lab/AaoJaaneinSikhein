@@ -17,6 +17,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/apps', [AppProjectController::class, 'index']);
         Route::post('/apps', [AppProjectController::class, 'store'])
             ->middleware('throttle:20,1');
+        Route::post('/apps/with-structure', [AppProjectController::class, 'storeWithStructure'])
+            ->middleware('throttle:10,1');
 
         Route::prefix('/apps/{app}')->group(function () {
             Route::middleware('app.role:viewer')->group(function () {
