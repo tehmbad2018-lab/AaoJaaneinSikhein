@@ -47,7 +47,7 @@ class AppStructureController extends Controller
 
         DB::transaction(function () use ($app, $record, $data, $request) {
             if (!empty($data['is_home'])) {
-                $app->screens()->whereKeyNot($record->id)->update(['is_home' => false]);
+                $app->screens()->where('id', '!=', $record->id)->update(['is_home' => false]);
             }
             $record->update($data);
             $this->audit($request, $app, 'screen.updated', 'screen', $record->id);
