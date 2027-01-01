@@ -13,7 +13,8 @@
 - इस endpoint में कोई Form Entry delete नहीं होती।
 - जिस ब्लॉक में Form Entries मौजूद हैं, उसका `type` बदलने पर 422 मिलता है।
 - गलत ऐप के स्क्रीन/ब्लॉक ID देने पर lookup विफल होता है; cross-app update नहीं होता।
-- पूरी प्रक्रिया DB transaction में होती है और Audit Log बनता है।
+- पूरी प्रक्रिया DB transaction में होती है और Audit Log बनता है। एक ही ऐप के एक साथ आने वाले Sync अनुरोध row lock के जरिए क्रमबद्ध किए जाते हैं।
+- सामान्य screen/block delete API भी अब saved Form Entries वाले स्क्रीन या ब्लॉक को HTTP 409 के साथ रोकती है, ताकि cascade delete से रिकॉर्ड न मिटें।
 
 ## Request का संक्षिप्त उदाहरण
 
