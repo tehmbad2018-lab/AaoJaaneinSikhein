@@ -1,10 +1,10 @@
 <?php
 
-use App\\Http\\Controllers\\Api\\AppEntryController;
-use App\\Http\\Controllers\\Api\\AppProjectController;
-use App\\Http\\Controllers\\Api\\AppStructureController;
-use App\\Http\\Controllers\\Api\\AuthController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Api\AppEntryController;
+use App\Http\Controllers\Api\AppProjectController;
+use App\Http\Controllers\Api\AppStructureController;
+use App\Http\Controllers\Api\AuthController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])
