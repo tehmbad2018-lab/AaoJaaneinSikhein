@@ -66,7 +66,7 @@ if(!projects.length){let p=fresh("आओ जानें सीखें","श�
 /* Universal Builder API connector: token intentionally kept in memory only. */
 let builderApiToken="",builderApiUser=null;
 const apiStatus=(msg)=>$("apiStatus").textContent=msg;
-function apiUrl(path){const base=$("apiBase").value.trim().replace(/\\/+$/,"");if(!/^https:\\/\\//i.test(base))throw Error("सुरक्षा के लिए HTTPS API URL आवश्यक है।");return base+path}
+function apiUrl(path){let base=$("apiBase").value.trim();while(base.endsWith("/"))base=base.slice(0,-1);if(!base.startsWith("https://"))throw Error("सुरक्षा के लिए HTTPS API URL आवश्यक है।");return base+path}
 async function apiRequest(path,options={}){const headers={"Accept":"application/json","Content-Type":"application/json",...(options.headers||{})};if(builderApiToken)headers.Authorization="Bearer "+builderApiToken;const response=await fetch(apiUrl(path),{...options,headers,mode:"cors",credentials:"omit"});let data={};try{data=await response.json()}catch{}if(!response.ok)throw Error(data.message||data.errors?.email?.[0]||("API त्रुटि: "+response.status));return data}
 function apiButtons(on){$("apiLoad").disabled=!on;$("apiLogout").disabled=!on;$("apiImport").disabled=!on||!$("apiApps").value;$("apiPublish").disabled=!on}
 $("apiApps").addEventListener("change",()=>{$("apiImport").disabled=!builderApiToken||!$("apiApps").value});
