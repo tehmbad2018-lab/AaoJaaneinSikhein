@@ -58,7 +58,14 @@ class AppStructureController extends Controller
 
     public function destroyScreen(Request $request, AppProject $app, int $screen): JsonResponse
     {
-        $record = $app->screens()->whereKey($screen)->firstOrFail();
+        $record = $app->screens()->whereKey($screen)->withCount([
+            'blocks as blocks_with_entries_count' => fn ($query) => $query->whereHas('entries'),
+        ])->firstOrFail();
+        if ($record->blocks_with_entries_count > 0) {
+            return response()->json([
+                'message' => 'This screen contains saved form records. Archive or move those records before deleting the screen.',
+            ], 409);
+        }
         DB::transaction(function () use ($record, $app, $request) {
             $id = $record->id;
             $record->delete();
@@ -107,6 +114,11 @@ class AppStructureController extends Controller
         $record = AppContentBlock::whereKey($block)
             ->whereHas('screen', fn ($query) => $query->where('app_project_id', $app->id))
             ->firstOrFail();
+        if ($record->entries()->exists()) {
+            return response()->json([
+                'message' => 'This block contains saved form records. It cannot be deleted until those records are safely archived or moved.',
+            ], 409);
+        }
         DB::transaction(function () use ($record, $app, $request) {
             $id = $record->id;
             $record->delete();
@@ -127,14 +139,14 @@ class AppStructureController extends Controller
             'theme' => ['required', Rule::in(['ocean', 'sunset', 'forest', 'royal'])],
             'navigation_style' => ['required', Rule::in(['bottom', 'side', 'none'])],
             'screens' => ['required', 'array', 'min:1', 'max:40'],
-            'screens.*.client_key' => ['required', 'string', 'max:100'],
+            'screens.*.client_key' => ['required', 'string', 'max:100', 'distinct'],
             'screens.*.server_id' => ['nullable', 'integer', 'min:1'],
             'screens.*.title' => ['required', 'string', 'max:160'],
             'screens.*.intro' => ['nullable', 'string', 'max:10000'],
             'screens.*.position' => ['required', 'integer', 'min:0'],
             'screens.*.is_home' => ['sometimes', 'boolean'],
             'screens.*.blocks' => ['sometimes', 'array', 'max:100'],
-            'screens.*.blocks.*.client_key' => ['required', 'string', 'max:100'],
+            'screens.*.blocks.*.client_key' => ['required', 'string', 'max:100', 'distinct'],
             'screens.*.blocks.*.server_id' => ['nullable', 'integer', 'min:1'],
             'screens.*.blocks.*.title' => ['required', 'string', 'max:160'],
             'screens.*.blocks.*.type' => ['required', Rule::in(['text', 'lesson', 'list', 'callout', 'quiz', 'form', 'table'])],
