@@ -115,6 +115,97 @@ class AppStructureController extends Controller
         return response()->json(['message' => 'Block deleted.']);
     }
 
+    /**
+     * Non-destructive structure sync. Omitted remote screens/blocks are retained;
+     * form entries are never deleted by this operation.
+     */
+    public function syncStructure(Request $request, AppProject $app): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'category' => ['nullable', 'string', 'max:60'],
+            'theme' => ['required', Rule::in(['ocean', 'sunset', 'forest', 'royal'])],
+            'navigation_style' => ['required', Rule::in(['bottom', 'side', 'none'])],
+            'screens' => ['required', 'array', 'min:1', 'max:40'],
+            'screens.*.server_id' => ['nullable', 'integer', 'min:1'],
+            'screens.*.title' => ['required', 'string', 'max:160'],
+            'screens.*.intro' => ['nullable', 'string', 'max:10000'],
+            'screens.*.position' => ['required', 'integer', 'min:0'],
+            'screens.*.is_home' => ['sometimes', 'boolean'],
+            'screens.*.blocks' => ['sometimes', 'array', 'max:100'],
+            'screens.*.blocks.*.server_id' => ['nullable', 'integer', 'min:1'],
+            'screens.*.blocks.*.title' => ['required', 'string', 'max:160'],
+            'screens.*.blocks.*.type' => ['required', Rule::in(['text', 'lesson', 'list', 'callout', 'quiz', 'form', 'table'])],
+            'screens.*.blocks.*.body' => ['nullable', 'string', 'max:100000'],
+            'screens.*.blocks.*.position' => ['required', 'integer', 'min:0'],
+            'screens.*.blocks.*.settings' => ['sometimes', 'nullable', 'array'],
+        ]);
+
+        $result = DB::transaction(function () use ($request, $app, $data) {
+            $app->update([
+                'name' => $data['name'],
+                'category' => $data['category'] ?? 'other',
+                'theme' => $data['theme'],
+                'navigation_style' => $data['navigation_style'],
+            ]);
+
+            $homeId = null;
+            foreach ($data['screens'] as $screenData) {
+                $blocks = $screenData['blocks'] ?? [];
+                unset($screenData['blocks']);
+                $serverId = $screenData['server_id'] ?? null;
+                unset($screenData['server_id']);
+
+                if ($serverId) {
+                    $screen = $app->screens()->whereKey($serverId)->firstOrFail();
+                    $screen->update($screenData);
+                } else {
+                    $screen = $app->screens()->create($screenData);
+                }
+                if (!empty($screenData['is_home'])) $homeId = $screen->id;
+
+                foreach ($blocks as $blockData) {
+                    $blockServerId = $blockData['server_id'] ?? null;
+                    unset($blockData['server_id']);
+                    if ($blockServerId) {
+                        $block = AppContentBlock::whereKey($blockServerId)
+                            ->whereHas('screen', fn ($q) => $q->where('app_project_id', $app->id))
+                            ->firstOrFail();
+                        if ($block->type !== ($blockData['type'] ?? $block->type)
+                            && $block->entries()->exists()) {
+                            abort(422, 'A block with saved form entries cannot change type.');
+                        }
+                        $block->update(['app_screen_id' => $screen->id] + $blockData);
+                    } else {
+                        $screen->blocks()->create($blockData);
+                    }
+                }
+            }
+
+            if ($homeId) {
+                $app->screens()->whereKeyNot($homeId)->update(['is_home' => false]);
+                $app->screens()->whereKey($homeId)->update(['is_home' => true]);
+            }
+
+            AppAuditLog::create([
+                'app_project_id' => $app->id,
+                'actor_id' => $request->user()->id,
+                'action' => 'structure.synced',
+                'entity_type' => 'app_project',
+                'entity_id' => $app->id,
+                'metadata' => [
+                    'submitted_screens' => count($data['screens']),
+                    'source' => 'builder_non_destructive_sync',
+                    'deletions' => false,
+                ],
+            ]);
+
+            return $app->fresh()->load('screens.blocks');
+        });
+
+        return response()->json(['data' => $result, 'message' => 'Structure synced; omitted records were retained.']);
+    }
+
     private function audit(Request $request, AppProject $app, string $action, string $type, int $id): void
     {
         AppAuditLog::create([
