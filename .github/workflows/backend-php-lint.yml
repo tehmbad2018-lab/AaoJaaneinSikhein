@@ -41,3 +41,4 @@ jobs:
           for file in "${files[@]}"; do
             php -l "$file"
           done
+          echo "Successfully linted ${#files[@]} PHP files."
