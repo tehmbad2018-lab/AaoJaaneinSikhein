@@ -32,6 +32,7 @@ Route::prefix('v1')->group(function () {
             });
 
             Route::middleware('app.role:admin')->group(function () {
+                Route::put('/structure', [AppStructureController::class, 'syncStructure']);
                 Route::post('/screens', [AppStructureController::class, 'storeScreen']);
                 Route::patch('/screens/{screen}', [AppStructureController::class, 'updateScreen']);
                 Route::delete('/screens/{screen}', [AppStructureController::class, 'destroyScreen']);
