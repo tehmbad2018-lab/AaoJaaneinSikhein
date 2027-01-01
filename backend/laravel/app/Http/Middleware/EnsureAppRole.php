@@ -31,7 +31,7 @@ class EnsureAppRole
             abort(404);
         }
 
-        $actualRole = $project->owner_id === $user->id
+        $actualRole = (int) $project->owner_id === (int) $user->id
             ? 'admin'
             : $project->memberships()
                 ->where('user_id', $user->id)
