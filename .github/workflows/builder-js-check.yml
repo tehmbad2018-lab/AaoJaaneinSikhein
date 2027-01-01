@@ -1,0 +1,30 @@
+name: Universal Builder JavaScript Check
+
+on:
+  push:
+    branches:
+      - native-compose-rebuild
+    paths:
+      - 'builder/**'
+      - '.github/workflows/builder-js-check.yml'
+  workflow_dispatch:
+
+jobs:
+  check-builder-js:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("builder/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected exactly one inline script, found {len(scripts)}")
+          Path("/tmp/builder-inline.js").write_text(scripts[0], encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/builder-inline.js
