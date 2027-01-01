@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\Api\AppEntryController;
-use App\Http\Controllers\Api\AppProjectController;
-use App\Http\Controllers\Api\AuthController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\Api\\AppEntryController;
+use App\\Http\\Controllers\\Api\\AppProjectController;
+use App\\Http\\Controllers\\Api\\AppStructureController;
+use App\\Http\\Controllers\\Api\\AuthController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])
@@ -28,8 +29,15 @@ Route::prefix('v1')->group(function () {
                 Route::patch('/entries/{entry}', [AppEntryController::class, 'update']);
             });
 
-            Route::delete('/entries/{entry}', [AppEntryController::class, 'destroy'])
-                ->middleware('app.role:admin');
+            Route::middleware('app.role:admin')->group(function () {
+                Route::post('/screens', [AppStructureController::class, 'storeScreen']);
+                Route::patch('/screens/{screen}', [AppStructureController::class, 'updateScreen']);
+                Route::delete('/screens/{screen}', [AppStructureController::class, 'destroyScreen']);
+                Route::post('/screens/{screen}/blocks', [AppStructureController::class, 'storeBlock']);
+                Route::patch('/blocks/{block}', [AppStructureController::class, 'updateBlock']);
+                Route::delete('/blocks/{block}', [AppStructureController::class, 'destroyBlock']);
+                Route::delete('/entries/{entry}', [AppEntryController::class, 'destroy']);
+            });
         });
     });
 });
