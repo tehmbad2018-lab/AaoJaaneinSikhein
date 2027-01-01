@@ -45,7 +45,7 @@ All paths are under /api/v1.
 | GET | /apps/{app}/entries | Viewer or higher |
 | POST | /apps/{app}/entries | Operator or Admin |
 | PATCH | /apps/{app}/entries/{entry} | Operator or Admin |
-| DELETE | /apps/{app}/entries/{entry} | Admin only |
+| DELETE | /apps/{app}/entries/{entry} | Admin only |\n| POST | /apps/{app}/screens | Admin only |\n| PATCH | /apps/{app}/screens/{screen} | Admin only |\n| DELETE | /apps/{app}/screens/{screen} | Admin only |\n| POST | /apps/{app}/screens/{screen}/blocks | Admin only |\n| PATCH | /apps/{app}/blocks/{block} | Admin only |\n| DELETE | /apps/{app}/blocks/{block} | Admin only |
 
 Login returns a Sanctum bearer token once. Keep it in an appropriately protected client credential store; never put it in localStorage, app JSON export, source code or logs. Logout revokes the current token.
 
@@ -56,7 +56,7 @@ Login returns a Sanctum bearer token once. Keep it in an appropriately protected
 - Create an initial user through a trusted local/admin provisioning method. Public registration is intentionally not provided in this first pass.
 - Run php artisan migrate.
 - Run php artisan route:list --path=api and inspect routes.
-- Add automated feature tests for login, role boundaries, cross-app data isolation and validation before any public deployment.
+- Screen and block management endpoints are implemented in AppStructureController; their IDs are scoped to the selected app. See backend/API-SCREENS-BLOCKS.md for request examples.\n- Add automated feature tests for login, role boundaries, cross-app data isolation, screen/block CRUD, audit logs and validation before any public deployment.
 
 ## Security and implementation status
 
