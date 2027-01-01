@@ -190,7 +190,7 @@ class AppStructureController extends Controller
             }
 
             if ($homeId) {
-                $app->screens()->whereKeyNot($homeId)->update(['is_home' => false]);
+                $app->screens()->where('id', '!=', $homeId)->update(['is_home' => false]);
                 $app->screens()->whereKey($homeId)->update(['is_home' => true]);
             }
 
