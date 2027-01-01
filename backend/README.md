@@ -54,6 +54,16 @@ Migration Laravel के मौजूदा users table को संदर्�
 
 सुरक्षा वास्तविक middleware/controller में enforce होगी, UI में बटन छिपाने से नहीं।
 
+## Middleware पंजीकरण
+
+Laravel 12 के bootstrap/app.php में API middleware alias जोड़ें। मौजूदा withMiddleware callback के भीतर:
+
+    $middleware->alias([
+        'app.role' => \\App\\Http\\Middleware\\EnsureAppRole::class,
+    ]);
+
+API route में पहले auth:sanctum और फिर न्यूनतम भूमिका लगाएँ। उदाहरण के लिए, पढ़ने के लिए viewer, लिखने के लिए operator और delete/role-management के लिए admin। Middleware app owner को admin मानता है और बाकी उपयोगकर्ताओं की app_memberships जाँचता है। यह middleware अभी routes से जोड़ा नहीं गया है; API controllers/routes बनाते समय इसे लागू करना होगा।
+
 ## आगे का क्रम
 
 1. Models और relationships.
